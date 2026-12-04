@@ -9,12 +9,19 @@ export default async function AdminSecurityPage() {
   if (!admin) redirect("/");
 
   const authSecretReady = (process.env.AUTH_SECRET?.trim().length ?? 0) >= 32;
-  const aiProviderReady = Boolean(process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || process.env.OPENAI_API_KEY);
+  const geminiReady = Boolean(process.env.GEMINI_API_KEY?.trim() || process.env.GOOGLE_API_KEY?.trim());
+  const openAiReady = Boolean(process.env.OPENAI_API_KEY?.trim());
+  const aiProviderReady = geminiReady || openAiReady;
+  const aiProviderDetail = geminiReady
+    ? "Gemini help-desk replies are enabled using a server-side API key. Secret values are never displayed."
+    : openAiReady
+      ? "OpenAI help-desk replies are available as a fallback provider. Secret values are never displayed."
+      : "Set GEMINI_API_KEY in the server environment to enable Gemini help-desk replies.";
   const checks = [
     { title: "Administrator role verified", detail: "Admin routes and sensitive operations verify the account role against the database.", ready: true },
     { title: "Session cookie protection", detail: "The session cookie is HTTP-only, SameSite=Lax, and Secure in production.", ready: true },
     { title: "Signing secret", detail: "Production sessions require a configured AUTH_SECRET with at least 32 characters.", ready: authSecretReady },
-    { title: "AI reply provider", detail: "AI auto-replies are available when a Gemini or OpenAI API key is configured.", ready: aiProviderReady },
+    { title: "AI reply provider", detail: aiProviderDetail, ready: aiProviderReady },
   ];
 
   return (

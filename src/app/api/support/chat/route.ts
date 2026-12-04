@@ -1,4 +1,5 @@
 import type { SupportMessage } from "@prisma/client";
+import { GoogleGenAI, Type } from "@google/genai";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { SESSION_COOKIE, verifySession } from "@/src/lib/auth";
@@ -20,7 +21,7 @@ Official knowledge base:
 - Be helpful, polite, professional, concise, and support English and Roman Urdu. Never ask for passwords, full card data, secret keys, or recovery phrases.
 - If a human/admin is requested, or the issue involves a disputed/missing/duplicate payment, suspected fraud, refund/chargeback, or a complex transaction issue, set escalate=true and tell the student an admin has been notified.
 
-Return only JSON: {"reply":"...", "escalate": false}.`;
+Return only JSON: {"reply":"...", "escalate": false}. Keep reply as plain text with no Markdown, HTML, or code fences.`;
 
 function escalationRequested(text: string) {
   const value = text.toLowerCase();
@@ -31,6 +32,37 @@ function escalationRequested(text: string) {
 }
 
 type AssistantReply = { reply: string; escalate: boolean };
+
+function plainTextReply(text: string): string {
+  return text
+    .replace(/```(?:[\w+-]+)?[ \t]*\r?\n([\s\S]*?)```/g, "$1")
+    .replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/^\s{0,3}#{1,6}\s*/gm, "")
+    .replace(/^\s*>\s?/gm, "")
+    .replace(/^\s*[-*+]\s+/gm, "")
+    .replace(/\*\*|__|~~|`/g, "")
+    .replace(/<\/?[A-Za-z][^>]*>/g, "")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+function parseAssistantReply(text: string): AssistantReply | null {
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (!value || typeof value !== "object" || !("reply" in value) || typeof value.reply !== "string") return null;
+  const reply = plainTextReply(value.reply);
+  if (!reply) return null;
+  return {
+    reply,
+    escalate: "escalate" in value && value.escalate === true,
+  };
+}
 
 function builtInReply(message: string): AssistantReply | null {
   const value = message.toLowerCase();
@@ -63,37 +95,42 @@ function fallbackReply(message: string): AssistantReply {
 }
 
 async function callAi(message: string, signal: AbortSignal): Promise<{ reply: string; escalate: boolean }> {
-  const geminiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+  const geminiKey = process.env.GEMINI_API_KEY?.trim() || process.env.GOOGLE_API_KEY?.trim();
   if (geminiKey) {
     try {
-      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(geminiKey)}`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        signal,
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents: [{ role: "user", parts: [{ text: message }] }],
-          generationConfig: { responseMimeType: "application/json", temperature: 0.2 },
-        }),
+      const ai = new GoogleGenAI({ apiKey: geminiKey });
+      const response = await ai.models.generateContent({
+        model: "gemini-3.5-flash-lite",
+        contents: message,
+        config: {
+          systemInstruction: systemPrompt,
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              reply: { type: Type.STRING },
+              escalate: { type: Type.BOOLEAN },
+            },
+            required: ["reply", "escalate"],
+          },
+          temperature: 0.2,
+          abortSignal: signal,
+        },
       });
-      if (response.ok) {
-        const payload = await response.json();
-        const text = payload.candidates?.[0]?.content?.parts?.map((part: { text?: string }) => part.text || "").join("").trim();
-        if (text) {
-          const parsed = JSON.parse(text) as { reply?: string; escalate?: boolean };
-          if (typeof parsed.reply === "string" && parsed.reply.trim()) return { reply: parsed.reply.trim(), escalate: Boolean(parsed.escalate) };
-        }
-      }
-    } catch (error) {
-      console.warn("Gemini help-desk response failed", error);
+      const parsed = response.text ? parseAssistantReply(response.text) : null;
+      if (parsed) return parsed;
+      console.warn("Gemini help-desk returned an invalid response; trying configured fallback providers.");
+    } catch {
+      console.warn("Gemini help-desk response failed; trying configured fallback providers.");
     }
   }
 
-  if (process.env.OPENAI_API_KEY) {
+  const openAiKey = process.env.OPENAI_API_KEY?.trim();
+  if (openAiKey) {
     try {
       const response = await fetch("https://api.openai.com/v1/chat/completions", {
         method: "POST",
-        headers: { "content-type": "application/json", Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+        headers: { "content-type": "application/json", Authorization: `Bearer ${openAiKey}` },
         signal,
         body: JSON.stringify({
           model: "gpt-4o-mini",
@@ -106,12 +143,15 @@ async function callAi(message: string, signal: AbortSignal): Promise<{ reply: st
         const payload = await response.json();
         const text = payload.choices?.[0]?.message?.content;
         if (typeof text === "string") {
-          const parsed = JSON.parse(text) as { reply?: string; escalate?: boolean };
-          if (typeof parsed.reply === "string" && parsed.reply.trim()) return { reply: parsed.reply.trim(), escalate: Boolean(parsed.escalate) };
+          const parsed = parseAssistantReply(text);
+          if (parsed) return parsed;
         }
+        console.warn("OpenAI help-desk returned an invalid response; using built-in support replies.");
+      } else {
+        console.warn(`OpenAI help-desk request failed with status ${response.status}; using built-in support replies.`);
       }
-    } catch (error) {
-      console.warn("OpenAI help-desk response failed", error);
+    } catch {
+      console.warn("OpenAI help-desk response failed; using built-in support replies.");
     }
   }
 

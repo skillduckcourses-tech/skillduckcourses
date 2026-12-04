@@ -15,6 +15,7 @@
     "seed": "node prisma/seed.cjs"
   },
   "dependencies": {
+    "@google/genai": "^2.32.0",
     "@types/qrcode": "^1.5.6",
     "jose": "^6.2.10",
     "lucide-react": "^1.87.0",
