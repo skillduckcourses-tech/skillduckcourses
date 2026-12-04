@@ -29,6 +29,9 @@ export default function NewCourseForm({ defaultMode = "existing" }: { defaultMod
   const [courseLoadError, setCourseLoadError] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [pptGenerating, setPptGenerating] = useState(false);
+  const [pptError, setPptError] = useState("");
+  const [pptStatus, setPptStatus] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -87,6 +90,52 @@ export default function NewCourseForm({ defaultMode = "existing" }: { defaultMod
       setMessage(submitError instanceof Error ? submitError.message : "The course could not be published.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function generateCoursePpt() {
+    const course = courses.find((candidate) => String(candidate.id) === courseId);
+    if (!course) {
+      setPptError("Select a published course before generating its presentation.");
+      return;
+    }
+
+    setPptGenerating(true);
+    setPptError("");
+    setPptStatus("");
+    try {
+      const response = await fetch("/api/admin/generate-ppt", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ courseId: course.id }),
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null) as { error?: unknown } | null;
+        throw new Error(typeof body?.error === "string" ? body.error : "The presentation could not be generated.");
+      }
+      if (!response.headers.get("content-type")?.includes("presentationml.presentation")) {
+        throw new Error("The server did not return a PowerPoint file.");
+      }
+
+      const presentation = await response.blob();
+      if (!presentation.size) throw new Error("The generated PowerPoint file is empty.");
+      const safeSlug = course.slug.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") || "course";
+      const filename = response.headers.get("content-disposition")?.match(/filename="([a-z0-9._-]+\.pptx)"/i)?.[1]
+        || `skillduck-${safeSlug}-masterclass.pptx`;
+      const downloadUrl = URL.createObjectURL(presentation);
+      const downloadLink = document.createElement("a");
+      downloadLink.href = downloadUrl;
+      downloadLink.download = filename;
+      downloadLink.style.display = "none";
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      downloadLink.remove();
+      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+      setPptStatus(`${course.title} presentation generated and downloaded.`);
+    } catch (generationError) {
+      setPptError(generationError instanceof Error ? generationError.message : "The presentation could not be generated.");
+    } finally {
+      setPptGenerating(false);
     }
   }
 
@@ -179,6 +228,21 @@ export default function NewCourseForm({ defaultMode = "existing" }: { defaultMod
           </label>
         </>
       )}
+
+      {mode === "existing" && courseId ? (
+        <section className="ppt-generator-panel" aria-label="Course PowerPoint generator" aria-busy={pptGenerating}>
+          <div>
+            <p className="ppt-generator-kicker">COURSE MASTERCLASS</p>
+            <h2>PowerPoint presentation</h2>
+            <p>Generate an editable Zero-to-Advanced deck for {courses.find((course) => String(course.id) === courseId)?.title || "the selected course"}.</p>
+            {pptError ? <p className="ppt-generator-feedback error" role="alert">{pptError}</p> : null}
+            {pptStatus ? <p className="ppt-generator-feedback" role="status">{pptStatus}</p> : null}
+          </div>
+          <button type="button" className="ppt-generator-button" onClick={generateCoursePpt} disabled={pptGenerating}>
+            {pptGenerating ? "Generating presentation..." : "Generate Course PPT"}
+          </button>
+        </section>
+      ) : null}
 
       <label>
         Lesson title

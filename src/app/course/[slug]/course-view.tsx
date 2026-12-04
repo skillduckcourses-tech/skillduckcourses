@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { createDefaultCourseOutline, type CourseOutlineModule } from "@/src/lib/course-outline";
 import { COURSE_PRICE_PKR } from "@/src/lib/pricing";
 
 type LessonData = {
@@ -39,7 +40,7 @@ async function readJsonResponse<T>(response: Response): Promise<T> {
   }
 }
 
-export default function CourseView({ slug }: { slug: string }) {
+export default function CourseView({ slug, modules }: { slug: string; modules: CourseOutlineModule[] }) {
   const [data, setData] = useState<CourseData | null>(null);
   const [watched, setWatched] = useState(0);
   const [readingSeconds, setReadingSeconds] = useState(0);
@@ -204,6 +205,10 @@ export default function CourseView({ slug }: { slug: string }) {
   const certificateStatus = data.certificate?.status || (data.progress.isCompleted ? "PASSED" : null);
   const certificateHash = data.certificate?.verificationHash ?? null;
   const isCourseCompleted = Boolean(data.progress.isCompleted || certificateStatus);
+  const hasAssignedModules = modules.length > 0;
+  const totalLessons = examGate.totalLessons || modules.length;
+  const completedLessons = Math.min(examGate.completedLessons, totalLessons);
+  const syllabusModules = hasAssignedModules ? modules : createDefaultCourseOutline(data.course.title);
   const primaryActionLabel = certificateStatus === "APPROVED" ? "View Certificate" : certificateStatus === "PENDING_APPROVAL" ? "Payment Pending Approval" : isCourseCompleted ? "Pay & Unlock Certificate" : eligible ? "Proceed to MCQ test" : "Review 80% of each lesson to unlock";
   const primaryActionDisabled = certificateStatus === "APPROVED" || certificateStatus === "PENDING_APPROVAL" || (!eligible && !isCourseCompleted);
 
@@ -226,15 +231,21 @@ export default function CourseView({ slug }: { slug: string }) {
 
       <details className="syllabus-preview">
         <summary>
-          Preview syllabus <span>6 modules / practical pathway</span>
+          Preview syllabus <span>{hasAssignedModules ? `${modules.length} published lessons` : "Suggested Zero-to-Advanced pathway"}</span>
         </summary>
+        {!hasAssignedModules ? (
+          <p className="syllabus-outline-note">Suggested outline only. Lesson progress and assessment unlock when official course materials are published.</p>
+        ) : null}
         <ol>
-          <li>Foundations and vocabulary</li>
-          <li>Tools, workflows, and setup</li>
-          <li>Applied practice and case studies</li>
-          <li>Quality, safety, and professional standards</li>
-          <li>Assessment preparation</li>
-          <li>Next-step career project</li>
+          {syllabusModules.map((module, index) => (
+            <li key={`${module.id ?? "outline"}-${index}`}>
+              <div>
+                <strong>{module.title}</strong>
+                {module.description ? <small>{module.description}</small> : null}
+              </div>
+              {module.id ? <a href={`/course/${slug}/lesson/${module.id}`}>Open lesson</a> : null}
+            </li>
+          ))}
         </ol>
       </details>
 
@@ -300,7 +311,11 @@ export default function CourseView({ slug }: { slug: string }) {
           <p className="watch-status">{Math.floor((readingSeconds / duration) * 100)}% reading progress  /  {Math.floor(readingSeconds / 60)} points earned</p>
         </>
       ) : (
-        <p className="login-error">This course has no assigned learning module yet.</p>
+        <p className="course-materials-note">
+          {hasAssignedModules
+            ? "Open a lesson above to review its published course material."
+            : "Course lesson materials are being prepared. Use the suggested outline above as a study plan; it is not tracked lesson progress."}
+        </p>
       )}
 
       {error ? <p className="login-error">{error}</p> : null}
@@ -309,7 +324,9 @@ export default function CourseView({ slug }: { slug: string }) {
         {starting ? "Starting exam..." : primaryActionLabel}
       </button>
       <p className="watch-status">
-        Review at least 80% of every lesson to unlock the final assessment. {examGate.completedLessons} of {examGate.totalLessons} lessons complete ({examGate.progressPercent}% overall). After passing, submit certificate payment for admin verification.
+        {hasAssignedModules
+          ? `Review at least 80% of every lesson to unlock the final assessment. ${completedLessons} of ${totalLessons} lessons complete (${examGate.progressPercent}% overall). After passing, submit certificate payment for admin verification.`
+          : "This suggested outline is not tracked progress. Lesson completion and the final assessment become available when official course lessons are published."}
       </p>
     </section>
   );

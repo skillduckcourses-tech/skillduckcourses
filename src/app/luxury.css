@@ -1594,6 +1594,158 @@ body:has(.legal-page) .helpdesk-widget {
   }
 }
 
+.syllabus-preview {
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .025);
+}
+
+.syllabus-preview summary {
+  color: #f8fafc;
+}
+
+.syllabus-preview summary span {
+  color: #f59e0b;
+}
+
+.syllabus-preview ol,
+.seo-default-outline ol {
+  display: grid;
+  gap: 9px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.syllabus-preview li,
+.seo-default-outline li {
+  display: grid;
+  gap: 8px;
+  padding: 13px 15px;
+  border: 1px solid rgba(255, 255, 255, .09);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .025);
+}
+
+.syllabus-preview li strong,
+.seo-default-outline li h3 {
+  display: block;
+  margin: 0;
+  color: #f8fafc;
+  font-size: 14px;
+}
+
+.syllabus-preview li small,
+.seo-default-outline li p {
+  display: block;
+  margin: 5px 0 0;
+  color: #a3aab7;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.syllabus-preview li a {
+  width: fit-content;
+  color: #f59e0b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.syllabus-outline-note,
+.course-materials-note,
+.seo-default-outline > p {
+  color: #a3aab7;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.seo-default-outline {
+  padding: 15px;
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .025);
+}
+
+.ppt-generator-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  margin: 8px 0 20px;
+  padding: 20px;
+  border: 1px solid rgba(245, 158, 11, .26);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(245, 158, 11, .08), rgba(255, 255, 255, .025));
+  box-shadow: inset 0 1px rgba(255, 255, 255, .04);
+  backdrop-filter: blur(18px);
+}
+
+.ppt-generator-panel h2 {
+  margin: 0;
+  color: #f8fafc;
+  font-size: 19px;
+}
+
+.ppt-generator-panel > div > p:last-child {
+  margin: 7px 0 0;
+  color: #a3aab7;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.ppt-generator-panel .ppt-generator-kicker {
+  margin: 0 0 7px;
+  color: #f59e0b;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.ppt-generator-panel .ppt-generator-feedback {
+  margin: 8px 0 0;
+  color: #86efac;
+}
+
+.ppt-generator-panel .ppt-generator-feedback.error {
+  color: #fca5a5;
+}
+
+.admin-main-content .ppt-generator-button {
+  min-height: 46px;
+  flex: 0 0 auto;
+  padding: 0 18px;
+  border: 1px solid rgba(245, 158, 11, .5);
+  border-radius: 9px;
+  background: linear-gradient(110deg, #f59e0b, #d97706);
+  color: #111318;
+  cursor: pointer;
+  font: 800 11px Inter, ui-sans-serif, system-ui, sans-serif;
+  transition: all .3s ease;
+}
+
+.admin-main-content .ppt-generator-button:hover:not(:disabled) {
+  border-color: #fbbf24;
+  box-shadow: 0 0 22px rgba(245, 158, 11, .22);
+  transform: translateY(-1px);
+}
+
+.admin-main-content .ppt-generator-button:disabled {
+  cursor: wait;
+  opacity: .65;
+}
+
+@media (max-width: 620px) {
+  .ppt-generator-panel {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .admin-main-content .ppt-generator-button {
+    width: 100%;
+  }
+}
+
 .dashboard {
   width: min(1240px, 100%);
   padding: clamp(30px, 5vw, 58px) clamp(18px, 3vw, 32px) 88px;

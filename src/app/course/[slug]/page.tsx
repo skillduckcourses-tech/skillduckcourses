@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { findCourse } from "@/src/lib/course-lookup";
+import { createDefaultCourseOutline } from "@/src/lib/course-outline";
 import { prisma } from "@/src/lib/prisma";
 import CourseView from "./course-view";
 
@@ -72,6 +73,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
   if (!course) notFound();
 
   const description = descriptionFor(course);
+  const defaultOutline = createDefaultCourseOutline(course.title);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Course",
@@ -115,7 +117,19 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
               {lesson.documentUrl && <a className="resource-link" href={lesson.documentUrl}>Open PDF study material</a>}
               {lesson.slideUrls.filter((url) => url.toLowerCase().endsWith(".pdf")).map((url) => <a className="resource-link" href={url} key={url}>Open lesson PDF</a>)}
             </article>
-          )) : <p>Lesson materials for this course are being prepared. Check back for the published study guide.</p>}
+          )) : (
+            <div className="seo-default-outline">
+              <p>This suggested Zero-to-Advanced outline is a planning guide. Official lesson materials and progress tracking will appear here when published.</p>
+              <ol>
+                {defaultOutline.map((module) => (
+                  <li key={module.title}>
+                    <h3>{module.title}</h3>
+                    <p>{module.description}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
         </section>
 
         <section className="seo-faq" aria-labelledby="course-faq-heading">
@@ -129,7 +143,10 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
           ))}
         </section>
 
-        <CourseView slug={course.slug} />
+        <CourseView
+          slug={course.slug}
+          modules={lessons.map((lesson) => ({ id: lesson.id, title: lesson.title, description: lesson.description }))}
+        />
       </main>
     </>
   );
