@@ -3,19 +3,28 @@ import Link from "next/link";
 export default function Footer() {
   return (
     <footer className="site-footer">
-      <div className="footer-brand">
-        <p className="eyebrow">SKILLDUCK</p>
-        <p>Self-paced online learning with practical skill development and verified certification.</p>
+      <div className="footer-main">
+        <div className="footer-brand">
+          <Link className="footer-logo" href="/" aria-label="SkillDuck home"><span className="brand-dot" aria-hidden="true" />SkillDuck</Link>
+          <p>Learn with purpose. Build practical skills and create your next opportunity with thoughtful, self-paced education.</p>
+        </div>
+        <nav className="footer-links" aria-label="Explore SkillDuck">
+          <p className="footer-heading">Explore</p>
+          <Link href="/#courses">Courses</Link>
+          <Link href="/#roadmaps">Roadmaps</Link>
+          <Link href="/about">About SkillDuck</Link>
+          <Link href="/contact">Contact</Link>
+        </nav>
+        <nav className="footer-links" aria-label="Policies and support">
+          <p className="footer-heading">Policies &amp; support</p>
+          <Link href="/privacy-policy">Privacy Policy</Link>
+          <Link href="/terms">Terms of Service</Link>
+          <a href="mailto:support@skillduck.site">Email support</a>
+        </nav>
       </div>
-      <nav className="footer-links" aria-label="Footer navigation">
-        <Link href="/about">About</Link>
-        <Link href="/contact">Contact</Link>
-        <Link href="/privacy-policy">Privacy Policy</Link>
-        <Link href="/terms">Terms</Link>
-      </nav>
       <div className="footer-meta">
-        <a href="mailto:support@skillduck.site">support@skillduck.site</a>
-        <span>© 2026 SkillDuck</span>
+        <span>Independent online learning for a changing world.</span>
+        <span>© {new Date().getFullYear()} SkillDuck. All rights reserved.</span>
       </div>
     </footer>
   );

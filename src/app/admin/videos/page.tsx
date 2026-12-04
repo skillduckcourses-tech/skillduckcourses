@@ -7,5 +7,5 @@ export const metadata = pageMetadata("Video Content Manager", "Manage video reso
 
 export default async function AdminVideosPage() {
   if (!await requireAdmin()) redirect("/");
-  return <main className="admin-shell"><p className="eyebrow">ADMIN CONTENT CMS</p><h1>Publish video traffic.</h1><p className="admin-copy">Import one video per line using: video ID | title | hook | attribution.</p><VideoImportForm /></main>;
+  return <main className="admin-shell"><p className="eyebrow">ADMIN CONTENT CMS</p><h1>Publish video traffic.</h1><p className="admin-copy">Import one video per line using a video ID or YouTube URL. Add a title before or after the URL, followed optionally by a hook and attribution.</p><VideoImportForm /></main>;
 }

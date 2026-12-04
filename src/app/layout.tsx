@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import "./globals.css";
+import "./luxury.css";
 import Footer from "@/src/components/footer";
 import WhatsAppSupport from "./whatsapp-support";
 import Navigation from "./navigation";
@@ -80,7 +81,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f3f1e8",
+  themeColor: "#07090e",
 };
 
 export default function RootLayout({

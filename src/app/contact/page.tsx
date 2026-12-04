@@ -1,34 +1,27 @@
 import { pageMetadata } from "@/src/lib/seo";
+import ContactForm from "./contact-form";
 
 export const metadata = pageMetadata("Contact SkillDuck", "Contact SkillDuck for account, course, payment review, and certificate verification support.", "/contact");
 
 export default function ContactPage() {
   return (
-    <main className="legal-page">
-      <article className="legal-card">
-        <p className="eyebrow">SUPPORT</p>
-        <h1>Contact SkillDuck</h1>
-        <p>We’re here to help with account support, course questions, payment review issues, and certificate verification inquiries.</p>
-
-        <form className="contact-form" action="mailto:support@skillduck.site" method="post" encType="text/plain">
-          <label>
-            Name
-            <input type="text" name="name" placeholder="Your full name" />
-          </label>
-          <label>
-            Email
-            <input type="email" name="email" placeholder="name@example.com" />
-          </label>
-          <label>
-            Message
-            <textarea name="message" rows={6} placeholder="Tell us how we can help." />
-          </label>
-          <button type="submit">Send message</button>
-        </form>
-
-        <p><strong>Email:</strong> <a href="mailto:support@skillduck.site">support@skillduck.site</a></p>
-        <p><strong>Support hours:</strong> Monday to Friday, 9:00 AM to 6:00 PM UTC</p>
-      </article>
+    <main className="legal-page luxury-page contact-page">
+      <header className="legal-intro">
+        <p className="home-eyebrow">We&apos;re here to help</p>
+        <h1>Let&apos;s make it <span>clear.</span></h1>
+        <p>Questions about a course, your account, a certificate, or a payment review? Send us a note and our support team will follow up.</p>
+      </header>
+      <div className="contact-layout">
+        <section className="contact-panel" aria-labelledby="contact-form-heading">
+          <div className="contact-panel-heading"><p className="home-eyebrow">Contact support</p><h2 id="contact-form-heading">Tell us what you need.</h2><p>Share a few details so we can direct your question to the right place.</p></div>
+          <ContactForm />
+        </section>
+        <aside className="contact-aside">
+          <div><p className="home-eyebrow">Email</p><a href="mailto:support@skillduck.site">support@skillduck.site</a><p>For account, course, certificate, or privacy questions.</p></div>
+          <div><p className="home-eyebrow">A helpful reminder</p><p>Never include your password, complete payment-card details, or digital wallet recovery phrase in a support request.</p></div>
+          <div className="contact-legal-links"><a href="/privacy-policy">Read our Privacy Policy</a><a href="/terms">Review our Terms of Service</a></div>
+        </aside>
+      </div>
     </main>
   );
 }

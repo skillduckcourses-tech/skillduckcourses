@@ -1,21 +1,114 @@
 import type { Metadata } from "next";
+import { prisma } from "@/src/lib/prisma";
 import HomeClient from "./home-client";
 
 export const metadata: Metadata = {
-  title: "Practical Online Courses and Verified Certificates",
-  description: "Build practical skills with self-paced online courses, free assessments, and optional verified certificates from SkillDuck.",
+  title: "SkillDuck | Learn with Purpose. Lead with Skill.",
+  description: "Build practical technology and digital skills with focused, self-paced courses and optional verifiable certificates from SkillDuck.",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "Practical Online Courses and Verified Certificates | SkillDuck",
-    description: "Explore practical learning pathways, take assessments, and unlock verified certificates after passing.",
+    title: "SkillDuck | Learn with Purpose. Lead with Skill.",
+    description: "Explore practical, self-paced learning paths and build skills for what comes next.",
     url: "/",
     siteName: "SkillDuck",
     type: "website",
-    images: [{ url: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=80", width: 1200, height: 630, alt: "Learners studying together" }],
   },
-  twitter: { card: "summary_large_image", title: "Practical Online Courses | SkillDuck", description: "Build practical skills with self-paced learning and verified certificates." },
+  twitter: { card: "summary", title: "SkillDuck | Learn with Purpose. Lead with Skill.", description: "Build practical skills with self-paced learning and optional verifiable certificates." },
 };
 
-export default function HomePage() {
-  return <HomeClient />;
+export const revalidate = 3600;
+
+type PublicCourse = {
+  slug: string;
+  title: string;
+  description: string | null;
+  category: string;
+  lessons: { estimatedReadTime: number }[];
+};
+
+const categoryLabels: Record<string, string> = {
+  MICROSOFT: "Cloud & productivity",
+  AMAZON_ECOMMERCE: "E-commerce",
+  AI_ML: "AI & automation",
+  DIGITAL_MARKETING_SHOPIFY: "Digital marketing",
+  MEDICAL_HEALTH: "Health & wellness",
+  GYM_FITNESS: "Fitness",
+};
+
+function formatDuration(seconds: number) {
+  const minutes = Math.ceil(seconds / 60);
+  if (!minutes) return "Self-paced";
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.ceil(minutes / 60);
+  return `${hours} ${hours === 1 ? "hour" : "hours"}`;
+}
+
+export default async function HomePage() {
+  let courses: PublicCourse[] = [];
+  let catalogUnavailable = false;
+
+  try {
+    courses = await prisma.course.findMany({
+      where: { isPublished: true },
+      orderBy: [{ isTrending: "desc" }, { ranking: "desc" }, { title: "asc" }],
+      take: 6,
+      select: {
+        slug: true,
+        title: true,
+        description: true,
+        category: true,
+        lessons: { select: { estimatedReadTime: true } },
+      },
+    });
+  } catch (error) {
+    console.error("Home page could not load published courses.", error);
+    catalogUnavailable = true;
+  }
+
+  const homeCourses = courses.map((course) => ({
+    slug: course.slug,
+    title: course.title,
+    description: course.description,
+    category: categoryLabels[course.category] ?? "Technology & skills",
+    lessonCount: course.lessons.length,
+    duration: formatDuration(course.lessons.reduce((total, lesson) => total + Math.max(0, lesson.estimatedReadTime), 0)),
+  }));
+  const faqStructuredData = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: [
+      {
+        "@type": "Question",
+        name: "How do I get started with a course?",
+        acceptedAnswer: { "@type": "Answer", text: "Browse SkillDuck's published courses, open a course overview, and create an account to begin learning." },
+      },
+      {
+        "@type": "Question",
+        name: "Can I learn at my own pace?",
+        acceptedAnswer: { "@type": "Answer", text: "Yes. SkillDuck courses are self-paced, so you can work through available lessons around your schedule." },
+      },
+      {
+        "@type": "Question",
+        name: "Do I need to pay before taking a course or assessment?",
+        acceptedAnswer: { "@type": "Answer", text: "Learning and assessments are available without an upfront certificate payment. A certificate is optional; after passing, you can submit the required payment for review." },
+      },
+      {
+        "@type": "Question",
+        name: "Are SkillDuck certificates verifiable?",
+        acceptedAnswer: { "@type": "Answer", text: "Certificates issued through SkillDuck include a verification route so their status can be checked online." },
+      },
+      {
+        "@type": "Question",
+        name: "Does a SkillDuck certificate guarantee a job or professional license?",
+        acceptedAnswer: { "@type": "Answer", text: "No. Courses support learning and skill development, but a certificate does not guarantee employment, licensing, or a specific career outcome." },
+      },
+    ],
+  };
+
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqStructuredData).replace(/</g, "\\u003c") }} />
+      <HomeClient courses={homeCourses} catalogUnavailable={catalogUnavailable} />
+    </>
+  );
 }

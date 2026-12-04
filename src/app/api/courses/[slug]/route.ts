@@ -10,7 +10,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   if (!await verifySession((await cookies()).get(SESSION_COOKIE)?.value)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const { slug } = await params;
   const baseCourse = await findCourse(slug);
-  const course = baseCourse && await prisma.course.findUnique({ where: { id: baseCourse.id }, include: { videos: { where: { isPublished: true }, orderBy: { position: "asc" }, take: 1 }, resources: { orderBy: { createdAt: "desc" } }, exams: { where: { isPublished: true }, select: { id: true, title: true, durationMin: true } } } });
+  const course = baseCourse && await prisma.course.findUnique({ where: { id: baseCourse.id }, include: { videos: { where: { isPublished: true }, orderBy: { position: "asc" } }, resources: { orderBy: { createdAt: "desc" } }, exams: { where: { isPublished: true }, select: { id: true, title: true, durationMin: true } } } });
   if (!course) return NextResponse.json({ error: "Course not found" }, { status: 404 });
   const session = await verifySession((await cookies()).get(SESSION_COOKIE)?.value);
   const user = session && await prisma.user.findUnique({ where: { email: session.email }, select: { id: true } });
@@ -30,8 +30,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   });
   if (new URL(_request.url).searchParams.has("lessonId") && !lesson) return NextResponse.json({ error: "Lesson not found for this course." }, { status: 404 });
   const resourceVideo = course.resources.find((resource) => resource.contentType === "YOUTUBE");
-  const video = course.videos[0]
-    ? { kind: "youtube" as const, sourceUrl: `https://www.youtube.com/embed/${course.videos[0].videoId}`, videoId: course.videos[0].videoId, title: course.videos[0].title, durationSeconds: course.videos[0].durationSeconds }
+  const courseVideo = course.videos.find((candidate) =>
+    youtubeVideoId(candidate.videoId) === candidate.videoId
+  ) || course.videos.find((candidate) => youtubeVideoId(candidate.videoId));
+  const courseVideoId = courseVideo ? youtubeVideoId(courseVideo.videoId) : null;
+  const video = courseVideo && courseVideoId
+    ? { kind: "youtube" as const, sourceUrl: `https://www.youtube.com/embed/${courseVideoId}`, videoId: courseVideoId, title: courseVideo.title, durationSeconds: courseVideo.durationSeconds }
     : resourceVideo
       ? { kind: youtubeVideoId(resourceVideo.sourceUrl) ? "youtube" as const : "file" as const, sourceUrl: youtubeVideoId(resourceVideo.sourceUrl) ? `https://www.youtube.com/embed/${youtubeVideoId(resourceVideo.sourceUrl)}` : resourceVideo.sourceUrl, videoId: youtubeVideoId(resourceVideo.sourceUrl) || "", title: resourceVideo.title, durationSeconds: 600 }
       : null;

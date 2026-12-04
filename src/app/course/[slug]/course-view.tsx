@@ -259,7 +259,7 @@ export default function CourseView({ slug }: { slug: string }) {
             {data.video.kind === "youtube" ? (
               <iframe
                 title={data.video.title}
-                src={data.video.sourceUrl}
+                src={`https://www.youtube.com/embed/${data.video.videoId}`}
                 loading="lazy"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen

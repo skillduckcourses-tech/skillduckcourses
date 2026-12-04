@@ -4,41 +4,62 @@ export const metadata = pageMetadata("Terms of Service", "Review SkillDuck’s t
 
 export default function TermsPage() {
   return (
-    <main className="legal-page">
+    <main className="legal-page luxury-page">
+      <header className="legal-intro">
+        <p className="home-eyebrow">Legal · Last updated December 4, 2026</p>
+        <h1>Clear terms for <span>better learning.</span></h1>
+        <p>These terms explain the ground rules for using SkillDuck courses, assessments, accounts, and services.</p>
+      </header>
       <article className="legal-card">
-        <p className="eyebrow">LEGAL</p>
-        <h1>Terms of Service</h1>
-        <p>These Terms of Service govern the use of SkillDuck educational content, course access, assessments, and certificate pathways. By using SkillDuck, you agree to comply with these terms and any applicable local laws.</p>
-
-        <h2>1. Learning Platform Use</h2>
-        <p>SkillDuck provides self-paced learning resources, educational assessments, and certificate-related workflows to support professional development. Users may access public content for browsing and review, while account-based features require registration and valid login credentials.</p>
-
-        <h2>2. Course Access and Completion</h2>
-        <p>Course modules, practice material, and assessments are intended for educational purposes only. Students are responsible for using the platform lawfully and in line with course instructions. Completion of a course does not guarantee employment, licensing, or professional recognition beyond the credential issued by SkillDuck under the platform rules.</p>
-
-        <h2>3. Assessment Integrity</h2>
-        <p>Users must complete assessments honestly and without unauthorized assistance. Cheating, sharing answers, bypassing proctoring controls, or tampering with the platform may result in exam invalidation, account restrictions, or removal of certification eligibility.</p>
-
-        <h2>4. Certification Issuance</h2>
-        <p>Certificates are only issued according to the course rules, passing assessment requirements, payment approval flow, and admin review process. SkillDuck reserves the right to confirm compliance before approving or issuing a credential. Approved credentials remain subject to verification rules and may be revoked if fraudulent activity is discovered.</p>
-
-        <h2>5. Payment and Approval</h2>
-        <p>Students may be required to submit payment proof to request final certificate approval. Approval is determined by the platform and/or admin reviewers based on valid payment evidence, course completion, and assessment results. Approved credentials are made available via the official verification route.</p>
-
-        <h2>6. Intellectual Property</h2>
-        <p>All platform content, course materials, assessments, logos, and related assets remain the property of SkillDuck or its licensors unless otherwise stated. Users may not copy, redistribute, republish, or commercially exploit content without prior written permission.</p>
-
-        <h2>7. Service Availability</h2>
-        <p>SkillDuck aims to provide a reliable learning environment, but we do not guarantee uninterrupted service or error-free operation. We may update content, change course offerings, or suspend services temporarily to maintain stability, security, or compliance.</p>
-
-        <h2>8. Limitation of Liability</h2>
-        <p>SkillDuck is provided for educational and informational purposes. We do not warrant that the platform or its course outcomes will guarantee employment, licensing, or any specific professional result. We are not liable for indirect, incidental, or consequential damages arising from use of the platform, except where prohibited by law.</p>
-
-        <h2>9. Changes to Terms</h2>
-        <p>We may update these terms from time to time to reflect new features, legal requirements, or operational improvements. Continued use of the platform after updates indicates acceptance of the revised terms.</p>
-
-        <h2>10. Contact</h2>
-        <p>Questions about these terms should be sent to <a href="mailto:support@skillduck.site">support@skillduck.site</a>.</p>
+        <section>
+          <h2>1. Agreement and eligibility</h2>
+          <p>By accessing or using SkillDuck, you agree to these Terms of Service and applicable laws. If you use the platform on behalf of another person or organization, you confirm that you are authorized to accept these terms for them. You must meet the minimum age required to use online services in your location.</p>
+        </section>
+        <section>
+          <h2>2. Accounts and security</h2>
+          <p>Some features require an account. Provide accurate account information, keep your sign-in credentials confidential, and notify us promptly if you suspect unauthorized access. You are responsible for activity carried out through your account, except where applicable law provides otherwise.</p>
+        </section>
+        <section>
+          <h2>3. Courses and educational use</h2>
+          <p>SkillDuck provides self-paced courses, learning resources, assessments, and related educational tools. Content may change as courses are updated. You may use the platform for lawful personal learning and must not interfere with its operation or access content in an unauthorized way.</p>
+        </section>
+        <section>
+          <h2>4. Assessments and certificates</h2>
+          <p>Assessments must be completed honestly and in accordance with the instructions shown. You may not impersonate another learner, share assessment answers, bypass platform controls, or manipulate results. A certificate may be requested only after the applicable course and assessment requirements are met. Certificate requests may require payment review before approval and issuance.</p>
+          <p>Certificates document completion under SkillDuck&apos;s platform rules. They do not represent a promise of employment, professional license, or recognition by an external institution.</p>
+        </section>
+        <section>
+          <h2>5. Fees and payment review</h2>
+          <p>Any applicable fees and payment instructions are shown in the relevant platform flow. Do not send payment details through public support messages. Where payment proof is requested, submit only the transaction reference and supporting information requested by SkillDuck. A submitted payment is not considered approved until it has been reviewed and the platform confirms its status.</p>
+        </section>
+        <section>
+          <h2>6. Acceptable use</h2>
+          <p>You agree not to use SkillDuck to violate laws or others&apos; rights, upload harmful or unauthorized material, probe or disrupt the service, misuse another user&apos;s account, or attempt to circumvent security or assessment safeguards. We may restrict or suspend access when reasonably necessary to protect learners, the service, or the integrity of assessments.</p>
+        </section>
+        <section>
+          <h2>7. Intellectual property</h2>
+          <p>SkillDuck and its licensors retain rights to platform software, branding, course materials, assessments, and other content, except where otherwise stated. You may access materials for your personal learning through the service. You may not reproduce, redistribute, sell, or publicly republish them without permission from the rights holder.</p>
+        </section>
+        <section>
+          <h2>8. Third-party services and links</h2>
+          <p>The platform may link to or rely on third-party websites and services. Those services have their own terms and privacy practices. SkillDuck is not responsible for third-party content or services that it does not operate.</p>
+        </section>
+        <section>
+          <h2>9. Availability and changes</h2>
+          <p>We work to keep SkillDuck available, but we cannot guarantee uninterrupted or error-free operation. We may update, suspend, or discontinue features or content where reasonably necessary for maintenance, security, legal compliance, or service improvement.</p>
+        </section>
+        <section>
+          <h2>10. Disclaimers and liability</h2>
+          <p>SkillDuck is provided for educational purposes. To the extent permitted by law, we do not guarantee specific learning, employment, income, licensing, or business outcomes. Nothing in these terms excludes liability that cannot lawfully be excluded or limits rights you have under applicable consumer-protection laws.</p>
+        </section>
+        <section>
+          <h2>11. Suspension, termination, and revisions</h2>
+          <p>You may stop using SkillDuck at any time. We may suspend or restrict an account for a material breach of these terms, suspected fraud, security risks, or legal requirements. We may revise these terms as our services or obligations change; the revised version will be posted here with an updated date. Continued use after an update takes effect means you accept the revised terms, to the extent permitted by law.</p>
+        </section>
+        <section>
+          <h2>12. Contact</h2>
+          <p>Questions about these terms can be sent to <a href="mailto:support@skillduck.site">support@skillduck.site</a>.</p>
+        </section>
       </article>
     </main>
   );

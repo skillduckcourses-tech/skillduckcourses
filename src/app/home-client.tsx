@@ -1,33 +1,92 @@
 "use client";
 
 import { useState } from "react";
-import type { FormEvent, PointerEvent } from "react";
-import SocialProof from "./social-proof";
+import type { FormEvent } from "react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  BriefcaseBusiness,
+  Clock3,
+  Infinity,
+  Layers3,
+  LockKeyhole,
+  Sparkles,
+} from "lucide-react";
 
-export default function HomeClient() {
+export type HomeCourse = {
+  slug: string;
+  title: string;
+  description: string | null;
+  category: string;
+  duration: string;
+  lessonCount: number;
+};
+
+const features = [
+  {
+    icon: Layers3,
+    title: "Structured roadmaps",
+    description: "Follow a clear sequence from core concepts to confident application, with progress that is easy to track.",
+    className: "home-feature-wide",
+  },
+  {
+    icon: BriefcaseBusiness,
+    title: "Real-world projects",
+    description: "Turn course concepts into practical project work that demonstrates how your skills apply beyond the lesson.",
+    className: "",
+  },
+  {
+    icon: BookOpen,
+    title: "Industry-ready curriculum",
+    description: "Build useful foundations with concise lessons, study resources, and assessments designed around real skills.",
+    className: "",
+  },
+  {
+    icon: Infinity,
+    title: "Lifetime access",
+    description: "Return to available course materials whenever you need a refresher, and keep building at your own pace.",
+    className: "home-feature-wide",
+  },
+];
+
+const faqs = [
+  {
+    question: "How do I get started with a course?",
+    answer: "Browse the published courses below, open a course overview, and create a SkillDuck account to begin learning.",
+  },
+  {
+    question: "Can I learn at my own pace?",
+    answer: "Yes. SkillDuck courses are self-paced, so you can work through the available lessons around your schedule.",
+  },
+  {
+    question: "Do I need to pay before taking a course or assessment?",
+    answer: "Learning and assessments are available without an upfront certificate payment. A certificate is optional; after passing, you can submit the required payment for review.",
+  },
+  {
+    question: "Are SkillDuck certificates verifiable?",
+    answer: "Certificates issued through SkillDuck include a verification route so their status can be checked online.",
+  },
+  {
+    question: "Does a SkillDuck certificate guarantee a job or professional license?",
+    answer: "No. Courses support learning and skill development, but a certificate does not guarantee employment, licensing, or a specific career outcome.",
+  },
+];
+
+export default function HomeClient({
+  courses,
+  catalogUnavailable,
+}: {
+  courses: HomeCourse[];
+  catalogUnavailable: boolean;
+}) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [signup, setSignup] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
-  function handleHeroCardPointerMove(event: PointerEvent<HTMLDivElement>) {
-    if (event.pointerType === "touch" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const bounds = event.currentTarget.getBoundingClientRect();
-    if (!bounds.width || !bounds.height) return;
-
-    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
-    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-    event.currentTarget.style.setProperty("--hero-card-tilt-x", `${(-y * 5).toFixed(2)}deg`);
-    event.currentTarget.style.setProperty("--hero-card-tilt-y", `${(x * 7).toFixed(2)}deg`);
-  }
-
-  function resetHeroCardTilt(event: PointerEvent<HTMLDivElement>) {
-    event.currentTarget.style.setProperty("--hero-card-tilt-x", "0deg");
-    event.currentTarget.style.setProperty("--hero-card-tilt-y", "0deg");
-  }
 
   async function login(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -76,28 +135,132 @@ export default function HomeClient() {
   }
 
   return (
-    <main className="landing">
-      <section className="hero-intro">
-        <div className="hero-topline"><span>SKILLDUCK / PROFESSIONAL LEARNING PLATFORM</span><span>BUILD SKILLS. SHOW PROOF.</span></div>
-        <div className="hero-copy"><div><div className="hero-badge"><span className="status-dot" /> Trusted credentials for ambitious builders</div><p className="eyebrow">CERTIFIED SKILLDUCK / 2026</p><h1>Turn learning into <em>leverage.</em></h1><p className="lead">Focused pathways, practical assessments, and verifiable certificates for the work you want next.</p><div className="hero-actions"><a className="hero-primary" href="#access">Start learning <span aria-hidden="true">-&gt;</span></a><a className="hero-secondary" href="#pathways">Explore pathways</a></div><div className="trust-row"><span><strong>1,240+</strong> active learners</span><span><strong>50</strong> practical pathways</span><span><strong>100%</strong> verifiable results</span></div><SocialProof /></div>
-          <div className="landing-panel" onPointerMove={handleHeroCardPointerMove} onPointerLeave={resetHeroCardTilt}>
-            <p className="eyebrow" id="access">YOUR NEXT MILESTONE</p>
-            <h2>Move with intent.</h2>
-            <p className="form-intro">Sign in to pick up a pathway, or create an account and start building your credential.</p>
-            <form className="login-form" onSubmit={login}>
-              {signup && <label>Name<input type="text" value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" required /></label>}
-              <label>Email<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="username" required /></label>
-              <label>Password<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={signup ? "new-password" : "current-password"} required /></label>
-              <button className="google-button" type="submit" disabled={loading}>{loading ? "Working..." : signup ? "Create account" : "Continue locally"} <span aria-hidden="true">-&gt;</span></button>
-              {error && <p className="login-error" role="alert">{error}</p>}
+    <main className="luxury-home">
+      <section className="home-hero" aria-labelledby="home-heading">
+        <div className="home-hero-glow home-hero-glow-indigo" aria-hidden="true" />
+        <div className="home-hero-glow home-hero-glow-amber" aria-hidden="true" />
+        <div className="home-shell home-hero-grid">
+          <div className="home-hero-copy">
+            <p className="home-pill"><Sparkles size={14} aria-hidden="true" /> Next-Gen Tech &amp; Skill Mastery</p>
+            <p className="home-eyebrow">A better way to build what&apos;s next</p>
+            <h1 id="home-heading">Build your skills.<br /><span>Shape what&apos;s next.</span></h1>
+            <p className="home-hero-lead">Focused courses, practical study, and progress you can prove—designed for ambitious people building a future in tech.</p>
+            <div className="home-hero-actions">
+              <a className="luxury-button luxury-button-primary" href="#access">Start learning <ArrowRight size={17} aria-hidden="true" /></a>
+              <a className="luxury-button luxury-button-secondary" href="#courses">Explore courses <ArrowUpRight size={16} aria-hidden="true" /></a>
+            </div>
+            <div className="home-trust-bar">
+              <div className="home-avatars" aria-hidden="true"><span>S</span><span>K</span><span>D</span></div>
+              <p><strong>Trusted by 2,500+ learners</strong><span>Worldwide and learning at their own pace</span></p>
+              <span className="home-trust-check" aria-label="Learner community"><Sparkles size={17} /></span>
+            </div>
+          </div>
+
+          <aside className="home-access-card" id="access" aria-labelledby="access-heading">
+            <div className="home-access-icon"><LockKeyhole size={19} aria-hidden="true" /></div>
+            <p className="home-eyebrow">{signup ? "Create your account" : "Your next chapter"}</p>
+            <h2 id="access-heading">{signup ? "Start building." : "Make your next move."}</h2>
+            <p className="home-access-copy">Sign in to continue learning, or create an account to start your first course.</p>
+            <form className="home-auth-form" onSubmit={login}>
+              {signup && (
+                <label>
+                  Full name
+                  <input type="text" value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" required />
+                </label>
+              )}
+              <label>
+                Email address
+                <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="username" required />
+              </label>
+              <label>
+                Password
+                <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={signup ? "new-password" : "current-password"} required />
+              </label>
+              <button className="luxury-button luxury-button-primary home-auth-submit" type="submit" disabled={loading}>
+                {loading ? "Please wait..." : signup ? "Create account" : "Sign in"}
+                <ArrowRight size={17} aria-hidden="true" />
+              </button>
+              {error && <p className="home-auth-error" role="alert">{error}</p>}
             </form>
-            <button className="mode-link" type="button" onClick={() => { setSignup(!signup); setError(""); }}>{signup ? "Already have an account? Sign in" : "New here? Create an account"}</button>
-            <p className="fine-print">Local credentials only. No Google Cloud project or external provider is required.</p>
+            <button className="home-mode-link" type="button" onClick={() => { setSignup(!signup); setError(""); }}>
+              {signup ? "Already have an account? Sign in" : "New to SkillDuck? Create an account"}
+            </button>
+            <p className="home-access-note">Your account keeps your course progress in one place.</p>
+          </aside>
+        </div>
+        <div className="home-scroll-cue" aria-hidden="true"><span /> Designed for steady progress</div>
+      </section>
+
+      <section className="home-section home-features" id="roadmaps" aria-labelledby="features-heading">
+        <div className="home-shell">
+          <div className="home-section-heading">
+            <p className="home-eyebrow">The SkillDuck difference</p>
+            <h2 id="features-heading">A smarter path to <span>real momentum.</span></h2>
+            <p>Everything you need to move from curious to capable—without the noise.</p>
+          </div>
+          <div className="home-feature-grid">
+            {features.map(({ icon: Icon, title, description, className }, index) => (
+              <article className={`home-feature-card ${className}`} key={title}>
+                <div className="home-feature-top"><span className="home-feature-icon"><Icon size={20} aria-hidden="true" /></span><span className="home-feature-number">0{index + 1}</span></div>
+                <h3>{title}</h3>
+                <p>{description}</p>
+                <span className="home-feature-orb" aria-hidden="true" />
+              </article>
+            ))}
           </div>
         </div>
       </section>
-      <section className="home-trending" id="pathways"><div className="section-kicker"><p className="eyebrow">POPULAR PATHWAYS</p><span>Curated for practical momentum</span></div><div className="trending-grid">{["Microsoft Azure Fundamentals", "Artificial Intelligence Foundations", "Shopify Store Operations", "Amazon FBA Product Research"].map((title, index) => <article className="trend-card" key={title}><span className="trend-rank">0{index + 1}</span><div><p>{["Cloud & productivity", "AI & machine learning", "Commerce & growth", "E-commerce & FBA"][index]}</p><h3>{title}</h3><span className="trend-meta">{["4.9 / 5", "4.8 / 5", "4.9 / 5", "4.7 / 5"][index]} <span aria-hidden="true">*</span></span></div></article>)}</div></section>
-      <section className="proof-section"><div className="section-kicker"><p className="eyebrow">THE OUTCOME</p><span>Small steps, visible progress</span></div><div className="proof-grid"><blockquote>“The assessment format gave me something concrete to show clients. I went from learning quietly to pitching confidently.”<cite>Amna R. / Digital Marketing graduate</cite></blockquote><blockquote>“Clear lessons, a fair exam, and a certificate I could verify. It feels designed for people who are actually building.”<cite>Bilal K. / Cloud fundamentals graduate</cite></blockquote><div className="proof-stat"><strong>92%</strong><span>of surveyed learners would recommend their pathway</span></div></div></section>
+
+      <section className="home-section home-courses" id="courses" aria-labelledby="courses-heading">
+        <div className="home-shell">
+          <div className="home-section-heading home-courses-heading">
+            <div><p className="home-eyebrow">The course collection</p><h2 id="courses-heading">Choose your <span>next skill.</span></h2><p>Explore published courses and find a subject worth going deep on.</p></div>
+            <span className="home-course-count">{courses.length} {courses.length === 1 ? "course" : "courses"}</span>
+          </div>
+          {catalogUnavailable ? (
+            <p className="home-catalog-message" role="status">The course collection is temporarily unavailable. Please try again shortly.</p>
+          ) : courses.length ? (
+            <div className="home-course-grid">
+              {courses.map((course) => (
+                <article className="home-course-card" key={course.slug}>
+                  <div className="home-course-card-top"><span className="home-category">{course.category}</span><ArrowUpRight size={18} aria-hidden="true" /></div>
+                  <h3>{course.title}</h3>
+                  <p className="home-course-description">{course.description?.trim() || `Explore the lessons and study resources in this ${course.category.toLowerCase()} course.`}</p>
+                  <div className="home-course-meta">
+                    <span><Clock3 size={15} aria-hidden="true" />{course.duration}</span>
+                    <span><BookOpen size={15} aria-hidden="true" />{course.lessonCount ? `${course.lessonCount} ${course.lessonCount === 1 ? "lesson" : "lessons"}` : "Course preview"}</span>
+                    <span><Sparkles size={15} aria-hidden="true" />Level: open enrollment</span>
+                  </div>
+                  <Link className="home-course-link" href={`/course/${encodeURIComponent(course.slug)}`}>
+                    Start course <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <p className="home-catalog-message">There are no published courses available right now. Please check back soon.</p>
+          )}
+        </div>
+      </section>
+
+      <section className="home-section home-faq" aria-labelledby="faq-heading">
+        <div className="home-shell home-faq-layout">
+          <div className="home-section-heading">
+            <p className="home-eyebrow">Good to know</p>
+            <h2 id="faq-heading">A few things, <span>made clear.</span></h2>
+            <p>Questions before you begin? Here are the essentials.</p>
+            <Link href="/contact" className="home-text-link">Talk to our team <ArrowRight size={15} aria-hidden="true" /></Link>
+          </div>
+          <div className="home-faq-list">
+            {faqs.map((faq) => (
+              <details className="home-faq-item" key={faq.question}>
+                <summary>{faq.question}<span aria-hidden="true">+</span></summary>
+                <p>{faq.answer}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
     </main>
   );
 }
