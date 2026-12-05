@@ -143,8 +143,8 @@ export default function HomeClient({
           <div className="home-hero-copy">
             <p className="home-pill"><Sparkles size={14} aria-hidden="true" /> Next-Gen Tech &amp; Skill Mastery</p>
             <p className="home-eyebrow">A better way to build what&apos;s next</p>
-            <h1 id="home-heading">Build your skills.<br /><span>Shape what&apos;s next.</span></h1>
-            <p className="home-hero-lead">Focused courses, practical study, and progress you can prove—designed for ambitious people building a future in tech.</p>
+            <h1 id="home-heading">Online Courses &amp; Verifiable<br /><span>Certificates in Pakistan</span></h1>
+            <p className="home-hero-lead">Build practical technology and AI skills through structured study modules, assessments, and verifiable online certificates.</p>
             <div className="home-hero-actions">
               <a className="luxury-button luxury-button-primary" href="#access">Start learning <ArrowRight size={17} aria-hidden="true" /></a>
               <a className="luxury-button luxury-button-secondary" href="#courses">Explore courses <ArrowUpRight size={16} aria-hidden="true" /></a>
@@ -232,7 +232,7 @@ export default function HomeClient({
                     <span><Sparkles size={15} aria-hidden="true" />Level: open enrollment</span>
                   </div>
                   <Link className="home-course-link" href={`/course/${encodeURIComponent(course.slug)}`}>
-                    Start course <ArrowRight size={16} aria-hidden="true" />
+                    Explore {course.title} Course &amp; Certificate <ArrowRight size={16} aria-hidden="true" />
                   </Link>
                 </article>
               ))}

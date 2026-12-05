@@ -39,15 +39,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 
   const description = descriptionFor(course).replace(/\s+/g, " ").trim();
-  const shortDescription = description.length > 160 ? `${description.slice(0, 157).trimEnd()}...` : description;
+  const certificateDescription = `${description} Study the published modules at your own pace, complete the assessment, and earn an optional verifiable certificate.`;
+  const shortDescription = certificateDescription.length > 160 ? `${certificateDescription.slice(0, 157).trimEnd()}...` : certificateDescription;
   const canonical = `/course/${course.slug}`;
   return {
-    title: `${course.title} Course and Study Guide`,
+    title: `${course.title} Course with Certificate`,
     description: shortDescription,
-    keywords: [course.title, `${course.title} course`, `${course.title} study guide`, String(course.category).toLowerCase().replace(/_/g, " ")],
     alternates: { canonical },
     openGraph: {
-      title: `${course.title} Course and Study Guide | SkillDuck`,
+      title: `${course.title} Course with Certificate | SkillDuck`,
       description: shortDescription,
       url: canonical,
       siteName: "SkillDuck",
@@ -79,7 +79,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
     "@type": "Course",
     name: course.title,
     description,
-    provider: { "@type": "Organization", name: "SkillDuck", url: siteUrl },
+    provider: { "@type": "EducationalOrganization", name: "SkillDuck Courses", url: siteUrl },
     courseCode: course.slug,
     educationalLevel: "Open enrollment",
     hasCourseInstance: {
@@ -103,6 +103,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
             <p>{description}</p>
             <p>Subject area: {String(course.category).toLowerCase().replace(/_/g, " ")}.</p>
             <p>Students may study the published resources at their own pace and take the assessment directly. A certificate is optional and requires passing the assessment, payment submission, and approval.</p>
+            <p><strong>Learning outcomes:</strong> Understand the core concepts covered by this course, apply the practical lessons to relevant tasks, complete the course assessment, and prepare for a verifiable SkillDuck certificate after approval.</p>
           </section>
         </article>
 

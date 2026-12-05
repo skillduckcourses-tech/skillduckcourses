@@ -3,8 +3,8 @@ import { prisma } from "@/src/lib/prisma";
 import HomeClient from "./home-client";
 
 export const metadata: Metadata = {
-  title: "SkillDuck | Learn with Purpose. Lead with Skill.",
-  description: "Build practical technology and digital skills with focused, self-paced courses and optional verifiable certificates from SkillDuck.",
+  title: "SkillDuck Courses: Online Tech Courses & Verifiable Certificates in Pakistan",
+  description: "Learn practical technology and AI skills through structured modules and assessments, with optional verifiable online certificates.",
   alternates: { canonical: "/" },
   openGraph: {
     title: "SkillDuck | Learn with Purpose. Lead with Skill.",
@@ -104,10 +104,32 @@ export default async function HomePage() {
       },
     ],
   };
+  const courseItemList = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: homeCourses.slice(0, 3).map((course, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: {
+        "@type": "Course",
+        name: course.title,
+        description: course.description?.trim() || `Explore the published lessons and study resources for ${course.title}.`,
+        url: `https://skillduckcourses.site/course/${encodeURIComponent(course.slug)}`,
+        provider: {
+          "@type": "EducationalOrganization",
+          name: "SkillDuck Courses",
+          url: "https://skillduckcourses.site",
+        },
+      },
+    })),
+  };
 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqStructuredData).replace(/</g, "\\u003c") }} />
+      {homeCourses.length >= 3 && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(courseItemList).replace(/</g, "\\u003c") }} />
+      )}
       <HomeClient courses={homeCourses} catalogUnavailable={catalogUnavailable} />
     </>
   );

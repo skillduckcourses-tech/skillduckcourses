@@ -13,15 +13,18 @@ const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "Organization",
+      "@type": "EducationalOrganization",
       "@id": `${siteUrl}/#organization`,
-      name: "SkillDuck",
+      name: "SkillDuck Courses",
+      alternateName: "SkillDuck",
       url: siteUrl,
+      logo: `${siteUrl}/icon.png`,
     },
     {
       "@type": "WebSite",
       "@id": `${siteUrl}/#website`,
-      name: "SkillDuck",
+      name: "SkillDuck Courses",
+      alternateName: ["SkillDuck", "skillduckcourses.site"],
       url: siteUrl,
       publisher: { "@id": `${siteUrl}/#organization` },
       inLanguage: "en-US",
@@ -32,23 +35,20 @@ const structuredData = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "SkillDuck - Learn & Get Certified",
-    template: "%s | SkillDuck - Learn & Get Certified",
+    default: "SkillDuck Courses: Online Tech Courses & Verifiable Certificates in Pakistan",
+    template: "%s | SkillDuck",
   },
   description:
-    "SkillDuck helps learners master practical digital skills through self-paced online courses with verified professional certificates and instant course completion tracking.",
-  keywords: [
-    "Online Courses with Certificates",
-    "Skill Learning Platform",
-    "Free Coding & AI Courses",
-    "Verified Professional Certification",
-    "self-paced online learning",
-    "professional certification courses",
-    "AI and coding courses",
-    "digital skill training",
-  ],
+    "Learn practical technology and AI skills through structured online courses, clear study modules, assessments, and verifiable certificates.",
   alternates: {
     canonical: "/",
+  },
+  icons: {
+    icon: [
+      { url: "/icon.png", type: "image/png", sizes: "512x512" },
+      { url: "/favicon.ico", type: "image/x-icon", sizes: "48x48" },
+    ],
+    apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "180x180" }],
   },
   openGraph: {
     title: "SkillDuck - Learn & Get Certified",
