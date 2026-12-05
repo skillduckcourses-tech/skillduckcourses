@@ -32,7 +32,7 @@ export default function ContactForm() {
       const body = (await response.json().catch(() => null)) as { error?: string; ticketId?: string } | null;
       if (!response.ok) throw new Error(body?.error || "Your message could not be sent. Please try again.");
       if (!body || typeof body.ticketId !== "string" || !body.ticketId) {
-        throw new Error("The support service returned an unexpected response. Please email support@skillduck.site.");
+        throw new Error("The support service returned an unexpected response. Please email support@skillduckcourses.site.");
       }
 
       setTicketId(body.ticketId);
@@ -69,7 +69,7 @@ export default function ContactForm() {
           </button>
         </form>
       )}
-      {!ticketId && <p className="contact-direct">Prefer email? <a href="mailto:support@skillduck.site">support@skillduck.site</a></p>}
+      {!ticketId && <p className="contact-direct">Prefer email? <a href="mailto:support@skillduckcourses.site">support@skillduckcourses.site</a></p>}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { jwtVerify, SignJWT } from "jose";
 
 export const SESSION_COOKIE = "skillduck_session";
-export const ADMIN_EMAIL = "admin@theelitegrow.me";
+export const ADMIN_EMAIL = "support@skillduckcourses.site";
 
 export class AuthConfigurationError extends Error {
   readonly code = "AUTH_CONFIGURATION_ERROR";

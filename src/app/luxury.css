@@ -876,6 +876,10 @@ a {
   color: #f3cf7c;
 }
 
+.footer-links .support-email {
+  overflow-wrap: anywhere;
+}
+
 .footer-meta {
   display: flex;
   width: min(1180px, 100%);

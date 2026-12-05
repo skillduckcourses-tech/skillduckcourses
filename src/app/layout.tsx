@@ -19,6 +19,12 @@ const structuredData = {
       alternateName: "SkillDuck",
       url: siteUrl,
       logo: `${siteUrl}/icon.png`,
+      email: "support@skillduckcourses.site",
+      contactPoint: {
+        "@type": "ContactPoint",
+        email: "support@skillduckcourses.site",
+        contactType: "customer support",
+      },
     },
     {
       "@type": "WebSite",

@@ -17,7 +17,7 @@ export default function ContactPage() {
           <ContactForm />
         </section>
         <aside className="contact-aside">
-          <div><p className="home-eyebrow">Email</p><a href="mailto:support@skillduck.site">support@skillduck.site</a><p>For account, course, certificate, or privacy questions.</p></div>
+          <div><p className="home-eyebrow">Email</p><a href="mailto:support@skillduckcourses.site">support@skillduckcourses.site</a><p>For account, course, certificate, or privacy questions.</p></div>
           <div><p className="home-eyebrow">A helpful reminder</p><p>Never include your password, complete payment-card details, or digital wallet recovery phrase in a support request.</p></div>
           <div className="contact-legal-links"><a href="/privacy-policy">Read our Privacy Policy</a><a href="/terms">Review our Terms of Service</a></div>
         </aside>

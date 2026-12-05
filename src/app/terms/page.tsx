@@ -58,7 +58,7 @@ export default function TermsPage() {
         </section>
         <section>
           <h2>12. Contact</h2>
-          <p>Questions about these terms can be sent to <a href="mailto:support@skillduck.site">support@skillduck.site</a>.</p>
+          <p>Questions about these terms can be sent to <a href="mailto:support@skillduckcourses.site">support@skillduckcourses.site</a>.</p>
         </section>
       </article>
     </main>

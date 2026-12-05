@@ -48,7 +48,7 @@ export default function PrivacyPolicyPage() {
         </section>
         <section>
           <h2>9. Changes and contact</h2>
-          <p>We may revise this policy when our services or legal obligations change. The updated date at the top of this page shows when the current version was published. For privacy, cookie, or advertising questions, email <a href="mailto:support@skillduck.site">support@skillduck.site</a>.</p>
+          <p>We may revise this policy when our services or legal obligations change. The updated date at the top of this page shows when the current version was published. For privacy, cookie, or advertising questions, email <a href="mailto:support@skillduckcourses.site">support@skillduckcourses.site</a>.</p>
         </section>
       </article>
     </main>

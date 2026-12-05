@@ -8,6 +8,6 @@ export function mailer() {
 export async function sendTransactionalEmail(to: string, subject: string, html: string) {
   const transport = mailer();
   if (!transport) return { sent: false, reason: "SMTP is not configured." };
-  await transport.sendMail({ from: process.env.MAIL_FROM || "notifications@theelitegrow.me", to, subject, html });
+  await transport.sendMail({ from: process.env.MAIL_FROM || "support@skillduckcourses.site", to, subject, html });
   return { sent: true };
 }
