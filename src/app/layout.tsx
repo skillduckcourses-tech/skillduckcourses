@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import "./globals.css";
 import "./luxury.css";
 import Footer from "@/src/components/footer";
@@ -8,7 +7,6 @@ import Navigation from "./navigation";
 import HelpDeskWidget from "@/src/components/HelpDeskWidget";
 
 const siteUrl = "https://skillduckcourses.site";
-const adsenseClient = "ca-pub-9427176234533227";
 const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
@@ -97,6 +95,13 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
+      <head>
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9427176234533227"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body>
         <script
           type="application/ld+json"
@@ -107,13 +112,6 @@ export default function RootLayout({
         <Footer />
         <WhatsAppSupport />
         <HelpDeskWidget />
-        {adsenseClient ? (
-          <Script
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(adsenseClient)}`}
-            strategy="afterInteractive"
-            crossOrigin="anonymous"
-          />
-        ) : null}
       </body>
     </html>
   );
