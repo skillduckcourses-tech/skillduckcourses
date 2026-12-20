@@ -4,18 +4,29 @@ import Link from "next/link";
 export const metadata = pageMetadata("About SkillDuck", "Learn about SkillDuck’s practical, self-paced learning pathways, assessments, and verified certificate process.", "/about");
 
 export default function AboutPage() {
+  const breadcrumbData = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://skillduckcourses.site" },
+      { "@type": "ListItem", position: 2, name: "About SkillDuck", item: "https://skillduckcourses.site/about" },
+    ],
+  };
+
   return (
+    <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbData).replace(/</g, "\\u003c") }} />
     <main className="legal-page luxury-page">
       <header className="legal-intro">
         <p className="home-eyebrow">About SkillDuck</p>
         <h1>Learn with purpose.<br /><span>Grow with confidence.</span></h1>
-        <p>Practical, self-paced education for people ready to build skills that move them forward.</p>
+        <p>Practical, self-paced technology and AI education for learners in Pakistan and beyond.</p>
       </header>
       <article className="legal-card">
         <section>
           <h2>Our purpose</h2>
           <p>SkillDuck is an online learning platform built to make practical skill development easier to start and easier to sustain. We bring courses, study resources, progress tracking, and assessments into one place so learners can work toward meaningful goals on their own schedule.</p>
-          <p>We serve curious learners, students, career changers, freelancers, and working professionals who want a clear way to keep learning as technology and the workplace evolve.</p>
+          <p>We support learners in Pakistan who want accessible, self-paced pathways into technology, artificial intelligence, digital work, and other evolving fields. Students, career changers, freelancers, and working professionals can use our learning resources to strengthen practical skills at their own pace.</p>
         </section>
         <section>
           <h2>How learning works</h2>
@@ -23,8 +34,12 @@ export default function AboutPage() {
         </section>
         <section>
           <h2>Certificates and outcomes</h2>
-          <p>Eligible learners may request a SkillDuck certificate after meeting the course assessment requirements. Certificate requests can require payment review, and issued certificates can be checked through our online verification experience.</p>
+          <p>Eligible learners may request an optional SkillDuck certificate after passing the course assessment. Certificate requests require payment submission and review; approved certificates include a unique verification ID and an online route where their status can be checked.</p>
           <p>A SkillDuck certificate records learning completed through our platform. It is not a guarantee of employment, professional licensing, or accreditation by an outside institution.</p>
+        </section>
+        <section>
+          <h2>Contact and learner support</h2>
+          <p>For questions about course access, assessments, certificate eligibility, or verification, contact <a href="mailto:support@skillduckcourses.site">support@skillduckcourses.site</a>. Our team can clarify platform processes but does not provide employment guarantees or professional licensing.</p>
         </section>
         <section>
           <h2>What we value</h2>
@@ -42,5 +57,6 @@ export default function AboutPage() {
         </div>
       </article>
     </main>
+    </>
   );
 }

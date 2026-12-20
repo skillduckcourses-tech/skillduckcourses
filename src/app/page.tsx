@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { prisma } from "@/src/lib/prisma";
+import { courseDescription } from "@/src/lib/course-seo";
 import HomeClient from "./home-client";
 
 export const metadata: Metadata = {
@@ -51,7 +52,6 @@ export default async function HomePage() {
     courses = await prisma.course.findMany({
       where: { isPublished: true },
       orderBy: [{ isTrending: "desc" }, { ranking: "desc" }, { title: "asc" }],
-      take: 6,
       select: {
         slug: true,
         title: true,
@@ -68,7 +68,7 @@ export default async function HomePage() {
   const homeCourses = courses.map((course) => ({
     slug: course.slug,
     title: course.title,
-    description: course.description,
+    description: courseDescription(course),
     category: categoryLabels[course.category] ?? "Technology & skills",
     lessonCount: course.lessons.length,
     duration: formatDuration(course.lessons.reduce((total, lesson) => total + Math.max(0, lesson.estimatedReadTime), 0)),
@@ -107,18 +107,25 @@ export default async function HomePage() {
   const courseItemList = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    itemListElement: homeCourses.slice(0, 3).map((course, index) => ({
+    numberOfItems: homeCourses.length,
+    itemListElement: homeCourses.map((course, index) => ({
       "@type": "ListItem",
       position: index + 1,
       item: {
         "@type": "Course",
         name: course.title,
-        description: course.description?.trim() || `Explore the published lessons and study resources for ${course.title}.`,
+        description: course.description,
         url: `https://skillduckcourses.site/course/${encodeURIComponent(course.slug)}`,
         provider: {
           "@type": "EducationalOrganization",
           name: "SkillDuck Courses",
           url: "https://skillduckcourses.site",
+        },
+        hasCourseInstance: {
+          "@type": "CourseInstance",
+          courseMode: "online",
+          inLanguage: "en-PK",
+          isAccessibleForFree: true,
         },
       },
     })),
@@ -127,7 +134,7 @@ export default async function HomePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqStructuredData).replace(/</g, "\\u003c") }} />
-      {homeCourses.length >= 3 && (
+      {homeCourses.length > 0 && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(courseItemList).replace(/</g, "\\u003c") }} />
       )}
       <HomeClient courses={homeCourses} catalogUnavailable={catalogUnavailable} />

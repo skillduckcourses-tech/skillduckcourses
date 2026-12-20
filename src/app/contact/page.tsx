@@ -4,7 +4,18 @@ import ContactForm from "./contact-form";
 export const metadata = pageMetadata("Contact SkillDuck", "Contact SkillDuck for account, course, payment review, and certificate verification support.", "/contact");
 
 export default function ContactPage() {
+  const breadcrumbData = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://skillduckcourses.site" },
+      { "@type": "ListItem", position: 2, name: "Contact SkillDuck", item: "https://skillduckcourses.site/contact" },
+    ],
+  };
+
   return (
+    <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbData).replace(/</g, "\\u003c") }} />
     <main className="legal-page luxury-page contact-page">
       <header className="legal-intro">
         <p className="home-eyebrow">We&apos;re here to help</p>
@@ -23,5 +34,6 @@ export default function ContactPage() {
         </aside>
       </div>
     </main>
+    </>
   );
 }

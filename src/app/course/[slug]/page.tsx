@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { findCourse } from "@/src/lib/course-lookup";
 import { createDefaultCourseOutline } from "@/src/lib/course-outline";
+import { courseDescription, courseSeoDetails } from "@/src/lib/course-seo";
 import { prisma } from "@/src/lib/prisma";
 import CourseView from "./course-view";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://skillduckcourses.site";
+const siteUrl = "https://skillduckcourses.site";
 
 const courseFaqs = [
   {
@@ -23,8 +24,7 @@ const courseFaqs = [
 ];
 
 function descriptionFor(course: { title: string; category: string; description: string | null }) {
-  const supplied = course.description?.trim();
-  return supplied || `${course.title} is a SkillDuck learning pathway in ${course.category.toLowerCase().replace(/_/g, " ")}. Check this page for published lessons and study resources.`;
+  return courseDescription(course);
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -39,9 +39,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 
   const description = descriptionFor(course).replace(/\s+/g, " ").trim();
-  const certificateDescription = `${description} Study the published modules at your own pace, complete the assessment, and earn an optional verifiable certificate.`;
+  const certificateDescription = description;
   const shortDescription = certificateDescription.length > 160 ? `${certificateDescription.slice(0, 157).trimEnd()}...` : certificateDescription;
-  const canonical = `/course/${course.slug}`;
+  const canonical = `/course/${encodeURIComponent(course.slug)}`;
   return {
     title: `${course.title} Course with Certificate`,
     description: shortDescription,
@@ -73,6 +73,13 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
   if (!course) notFound();
 
   const description = descriptionFor(course);
+  const seoDetails = courseSeoDetails(course.title, course.category);
+  const relatedCourses = await prisma.course.findMany({
+    where: { isPublished: true, category: course.category, id: { not: course.id } },
+    orderBy: [{ isTrending: "desc" }, { ranking: "desc" }, { title: "asc" }],
+    take: 3,
+    select: { slug: true, title: true },
+  });
   const defaultOutline = createDefaultCourseOutline(course.title);
   const jsonLd = {
     "@context": "https://schema.org",
@@ -90,10 +97,19 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
     },
     url: `${siteUrl}/course/${course.slug}`,
   };
+  const breadcrumbData = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
+      { "@type": "ListItem", position: 2, name: course.title, item: `${siteUrl}/course/${encodeURIComponent(course.slug)}` },
+    ],
+  };
 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbData).replace(/</g, "\\u003c") }} />
       <main className="course-view seo-course-layout">
         <article className="seo-course-copy">
           <p className="eyebrow">PUBLIC COURSE OVERVIEW</p>
@@ -106,6 +122,18 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
             <p><strong>Learning outcomes:</strong> Understand the core concepts covered by this course, apply the practical lessons to relevant tasks, complete the course assessment, and prepare for a verifiable SkillDuck certificate after approval.</p>
           </section>
         </article>
+
+        <section className="seo-course-highlights" aria-label="Course audience and skills">
+          <div>
+            <h2>Who this course is for</h2>
+            <p>{seoDetails.audience}</p>
+          </div>
+          <div>
+            <h2>Key skills &amp; tools covered</h2>
+            <p>{seoDetails.skills}</p>
+            <p><strong>Tools and methods:</strong> {seoDetails.tools}</p>
+          </div>
+        </section>
 
         <section className="seo-syllabus" aria-labelledby="study-guide-heading">
           <p className="eyebrow">COURSE MATERIALS</p>
@@ -132,6 +160,19 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
             </div>
           )}
         </section>
+
+        {relatedCourses.length > 0 && (
+          <nav className="seo-related-courses" aria-labelledby="related-courses-heading">
+            <h2 id="related-courses-heading">Related courses</h2>
+            <ul>
+              {relatedCourses.map((relatedCourse) => (
+                <li key={relatedCourse.slug}>
+                  <a href={`/course/${encodeURIComponent(relatedCourse.slug)}`}>{relatedCourse.title} course overview</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
 
         <section className="seo-faq" aria-labelledby="course-faq-heading">
           <p className="eyebrow">COURSE DETAILS</p>
