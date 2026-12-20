@@ -17,6 +17,110 @@ export type Guide = {
 
 export const guides: Guide[] = [
   {
+    slug: "ai-fundamentals-study-roadmap-pakistan",
+    title: "AI Fundamentals Study Roadmap for Beginners in Pakistan (2026)",
+    description: "A beginner-friendly AI study roadmap for Pakistan covering artificial intelligence concepts, prompt engineering, responsible tool use, and certificate preparation.",
+    readingTime: "7 min read",
+    takeaways: [
+      "Understand how AI, machine learning, and generative AI relate without treating them as interchangeable.",
+      "Practise prompt design by setting a clear task, context, constraints, and output format.",
+      "Check AI outputs for accuracy, bias, privacy risks, and unsupported claims.",
+      "Prepare for the course assessment through steady review and applied practice.",
+    ],
+    sections: [
+      {
+        heading: "Build a foundation in core AI concepts",
+        blocks: [
+          {
+            type: "paragraph",
+            parts: [
+              "Start by learning the basic vocabulary. Artificial intelligence is a broad field; machine learning uses data to identify patterns or make predictions, while generative AI creates new text, images, or other content in response to a prompt. Deep learning is one family of machine-learning approaches, not a synonym for every AI tool.",
+            ],
+          },
+          {
+            type: "list",
+            items: [
+              "Learn what training data, models, predictions, and inference mean.",
+              "Compare classification and prediction tasks with generative tasks.",
+              "Remember that an AI output can be fluent and still be incorrect or incomplete.",
+            ],
+          },
+          {
+            type: "paragraph",
+            parts: [
+              "The ",
+              { text: "AI Fundamentals course", href: "/course/ai-fundamentals" },
+              " provides a structured starting point for students, beginners, and freelancers who want to connect these ideas with practical AI tools.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Learn prompt engineering through small experiments",
+        blocks: [
+          {
+            type: "paragraph",
+            parts: [
+              "A useful prompt makes the task and expected result clear. State the goal, provide only relevant context, add constraints, and describe the output format. For example, ask an AI tool to summarize a public article into five points for a beginner, then check every point against the source.",
+            ],
+          },
+          {
+            type: "steps",
+            items: [
+              { title: "Set a clear task", description: "Use a specific verb such as summarize, compare, classify, or draft." },
+              { title: "Add context and constraints", description: "Identify the audience, provide necessary source material, and set limits such as length or tone." },
+              { title: "Specify the format", description: "Request a table, checklist, outline, or other format that makes the result easy to review." },
+              { title: "Evaluate and refine", description: "Check facts, note gaps, and revise the prompt based on what the first response missed." },
+            ],
+          },
+          {
+            type: "paragraph",
+            parts: [
+              "Use fictional or public information when practising. Do not paste private student records, client data, passwords, or confidential employer material into AI tools unless the tool and your organization explicitly allow it.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Practise with real-world AI tools responsibly",
+        blocks: [
+          {
+            type: "paragraph",
+            parts: [
+              "Choose a small task relevant to your studies, work, or freelance services: organize public research notes, draft an outline, or classify a sample dataset. Keep the original material, review the output, and be transparent when AI assistance is relevant. This turns tool use into a skill you can explain rather than a result you cannot verify.",
+            ],
+          },
+          {
+            type: "list",
+            items: [
+              "Verify important facts with trustworthy source material.",
+              "Watch for personal-data exposure, biased outputs, and fabricated citations.",
+              "Keep a short record of the task, tool, prompt changes, and human checks.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Prepare for an AI Fundamentals certificate",
+        blocks: [
+          {
+            type: "paragraph",
+            parts: [
+              "Study in short, repeatable sessions that fit around classes, work, and connectivity constraints. Review one concept, explain it in your own words, and practise applying it to an example. Before the assessment, revisit topics you found difficult and make sure you can distinguish machine learning from generative AI and describe safe prompt practices.",
+            ],
+          },
+          {
+            type: "paragraph",
+            parts: [
+              "SkillDuck learning is self-paced. A learner who passes the course assessment may request an optional verifiable SkillDuck certificate, subject to the certificate payment review and approval process. This course certificate is not a vendor-issued or government-accredited qualification.",
+            ],
+          },
+        ],
+      },
+    ],
+    relatedCourses: [{ slug: "ai-fundamentals", title: "AI Fundamentals" }],
+  },
+  {
     slug: "azure-fundamentals-study-roadmap",
     title: "Azure Fundamentals Study Roadmap for Beginners",
     description: "A practical Azure study roadmap for Pakistani beginners: learn cloud concepts, practise core services, and prepare for an assessment and certificate.",

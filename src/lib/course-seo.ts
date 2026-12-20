@@ -13,7 +13,7 @@ const profiles: CourseProfile[] = [
   { category: "MICROSOFT", match: "azure developer", focus: "cloud application development", tools: "Azure compute, identity, and deployment services", outcome: "plan and deploy a secure cloud application", audience: "Developers building their first production-minded cloud applications.", skills: "Application hosting, identity integration, deployment, and cloud debugging." },
   { category: "MICROSOFT", match: "azure administrator", focus: "Azure administration", tools: "Azure portal, role-based access, networking, and monitoring", outcome: "configure and operate common cloud resources", audience: "IT learners moving into cloud operations and administration.", skills: "Resource management, identity, networking, monitoring, and cost controls." },
   { category: "MICROSOFT", match: "azure", focus: "Azure cloud fundamentals", tools: "Azure portal, core cloud services, and guided configuration exercises", outcome: "identify and configure foundational cloud resources", audience: "Learners beginning their cloud-computing journey.", skills: "Cloud concepts, core Azure services, security basics, and cost awareness." },
-  { category: "MICROSOFT", match: "ai fundamentals", focus: "AI concepts and Microsoft AI services", tools: "Azure AI services, model examples, and responsible-AI checklists", outcome: "recognize practical AI use cases and their limits", audience: "Beginners exploring AI concepts and responsible business use.", skills: "Machine-learning basics, generative AI, responsible use, and Azure AI services." },
+  { category: "MICROSOFT", match: "ai fundamentals", focus: "artificial intelligence fundamentals and practical prompt engineering", tools: "prompt engineering, generative AI tools, Azure AI services, and responsible-AI checklists", outcome: "apply core AI concepts and tools to study, work, and freelance tasks", audience: "Students, beginners, and freelancers in Pakistan building practical, responsible AI skills.", skills: "Artificial intelligence basics, machine-learning concepts, prompt engineering, generative AI, and responsible use." },
   { category: "MICROSOFT", match: "security", focus: "Microsoft security fundamentals", tools: "identity controls, security dashboards, and threat-response scenarios", outcome: "apply foundational protection and access-control practices", audience: "Learners building a foundation in security operations and digital safety.", skills: "Identity, least privilege, threat awareness, compliance, and secure configuration." },
   { category: "MICROSOFT", match: "power platform", focus: "low-code app and workflow automation", tools: "Power Apps, Power Automate, and Dataverse", outcome: "turn a routine business process into a simple app or workflow", audience: "Business and technology learners interested in practical automation.", skills: "Low-code app design, workflow automation, data modeling, and process improvement." },
   { category: "MICROSOFT", match: "microsoft 365", focus: "Microsoft 365 productivity and collaboration", tools: "Microsoft 365 apps, shared workspaces, and cloud documents", outcome: "organize collaborative work and manage common productivity tasks", audience: "Students and professionals seeking stronger everyday digital-work skills.", skills: "Cloud collaboration, document workflows, information sharing, and productivity." },
@@ -114,7 +114,15 @@ export function courseSeoDetails(title: string, category: string) {
   };
 }
 
+export function isAiFundamentalsCourse(course: { title: string; category: string }) {
+  return course.category === "MICROSOFT" && course.title.trim().toLowerCase() === "ai fundamentals";
+}
+
 export function courseMetaDescription(course: { title: string; category: string }) {
+  if (isAiFundamentalsCourse(course)) {
+    return "Learn Artificial Intelligence basics, prompt engineering, machine learning concepts, and real-world AI tools with a self-paced AI Fundamentals course and verifiable certificate for students and beginners in Pakistan.";
+  }
+
   const { coreSkill } = courseSeoDetails(course.title, course.category);
   return `Learn ${course.title} online: build ${coreSkill}. Pass the assessment to request an optional verifiable SkillDuck certificate.`;
 }

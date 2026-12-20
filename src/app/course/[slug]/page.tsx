@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { findCourse } from "@/src/lib/course-lookup";
 import { createDefaultCourseOutline } from "@/src/lib/course-outline";
-import { courseDescription, courseFaqs as buildCourseFaqs, courseMetaDescription, courseSeoDetails } from "@/src/lib/course-seo";
+import { courseDescription, courseFaqs as buildCourseFaqs, courseMetaDescription, courseSeoDetails, isAiFundamentalsCourse } from "@/src/lib/course-seo";
 import { prisma } from "@/src/lib/prisma";
 import CourseView from "./course-view";
 
@@ -25,19 +25,23 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   const description = courseMetaDescription(course);
   const seoDetails = courseSeoDetails(course.title, course.category);
+  const isAiFundamentals = isAiFundamentalsCourse(course);
+  const pageTitle = isAiFundamentals
+    ? "AI Fundamentals Course Online with Verifiable Certificate | SkillDuck"
+    : `${course.title} – Learn ${seoDetails.coreSkill} Online with Certificate | SkillDuck`;
   const canonical = `/course/${encodeURIComponent(course.slug)}`;
   return {
-    title: `${course.title} – Learn ${seoDetails.coreSkill} Online with Certificate`,
+    title: isAiFundamentals ? { absolute: pageTitle } : `${course.title} – Learn ${seoDetails.coreSkill} Online with Certificate`,
     description,
     alternates: { canonical },
     openGraph: {
-      title: `${course.title} – Learn ${seoDetails.coreSkill} Online with Certificate | SkillDuck`,
+      title: pageTitle,
       description,
       url: canonical,
       siteName: "SkillDuck",
       type: "article",
     },
-    twitter: { card: "summary", title: `${course.title} – Learn ${seoDetails.coreSkill} Online with Certificate | SkillDuck`, description },
+    twitter: { card: "summary", title: pageTitle, description },
   };
 }
 
@@ -127,11 +131,11 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
 
         <section className="seo-course-highlights" aria-label="Course audience and skills">
           <div>
-            <h2>Who this course is for</h2>
+            <h2>Who This Course Is For</h2>
             <p>{seoDetails.audience}</p>
           </div>
           <div>
-            <h2>Key skills &amp; tools covered</h2>
+            <h2>Key Skills &amp; Tools Covered</h2>
             <p>{seoDetails.skills}</p>
             <p><strong>Tools and methods:</strong> {seoDetails.tools}</p>
           </div>
@@ -139,7 +143,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
 
         <section className="seo-syllabus" aria-labelledby="study-guide-heading">
           <p className="eyebrow">COURSE MATERIALS</p>
-          <h2 id="study-guide-heading">Study guide and lessons</h2>
+          <h2 id="study-guide-heading">Syllabus and modules</h2>
           {lessons.length ? lessons.map((lesson, index) => (
             <article className="seo-module" key={lesson.id}>
               <h3>{`${index + 1}. ${lesson.title}`}</h3>
@@ -178,7 +182,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
 
         <section className="seo-faq" aria-labelledby="course-faq-heading">
           <p className="eyebrow">COURSE DETAILS</p>
-          <h2 id="course-faq-heading">Frequently asked questions</h2>
+          <h2 id="course-faq-heading">Course FAQs</h2>
           {faqs.map((faq) => (
             <details key={faq.question}>
               <summary>{faq.question}</summary>
