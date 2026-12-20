@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { guides } from "@/src/lib/guides";
 import { prisma } from "@/src/lib/prisma";
 
 const siteUrl = "https://skillduckcourses.site";
@@ -25,6 +26,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.6,
     },
+    {
+      url: `${siteUrl}/guides`,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    ...guides.map((guide) => ({
+      url: `${siteUrl}/guides/${guide.slug}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
     {
       url: `${siteUrl}/privacy-policy`,
       lastModified: new Date(),

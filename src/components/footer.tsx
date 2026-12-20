@@ -12,6 +12,7 @@ export default function Footer() {
           <p className="footer-heading">Explore</p>
           <Link href="/#courses">Courses</Link>
           <Link href="/#roadmaps">Roadmaps</Link>
+          <Link href="/guides">Guides</Link>
           <Link href="/about">About SkillDuck</Link>
           <Link href="/contact">Contact</Link>
         </nav>

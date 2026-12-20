@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { prisma } from "@/src/lib/prisma";
-import { courseDescription } from "@/src/lib/course-seo";
+import { courseDescription, formatCourseDuration } from "@/src/lib/course-seo";
 import HomeClient from "./home-client";
 
 export const metadata: Metadata = {
@@ -36,14 +36,6 @@ const categoryLabels: Record<string, string> = {
   GYM_FITNESS: "Fitness",
 };
 
-function formatDuration(seconds: number) {
-  const minutes = Math.ceil(seconds / 60);
-  if (!minutes) return "Self-paced";
-  if (minutes < 60) return `${minutes} min`;
-  const hours = Math.ceil(minutes / 60);
-  return `${hours} ${hours === 1 ? "hour" : "hours"}`;
-}
-
 export default async function HomePage() {
   let courses: PublicCourse[] = [];
   let catalogUnavailable = false;
@@ -71,7 +63,7 @@ export default async function HomePage() {
     description: courseDescription(course),
     category: categoryLabels[course.category] ?? "Technology & skills",
     lessonCount: course.lessons.length,
-    duration: formatDuration(course.lessons.reduce((total, lesson) => total + Math.max(0, lesson.estimatedReadTime), 0)),
+    duration: formatCourseDuration(course.lessons.reduce((total, lesson) => total + Math.max(0, lesson.estimatedReadTime), 0)),
   }));
   const faqStructuredData = {
     "@context": "https://schema.org",

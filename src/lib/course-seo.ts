@@ -106,10 +106,57 @@ export function courseSeoDetails(title: string, category: string) {
 
   return {
     description: `Learn ${profile.focus} through ${title}, with practical use of ${profile.tools} to ${profile.outcome}. Self-paced study includes an assessment; learners who pass may request an optional verifiable SkillDuck certificate.`,
+    coreSkill: profile.focus,
+    outcome: profile.outcome,
     audience: profile.audience,
     skills: profile.skills,
     tools: profile.tools,
   };
+}
+
+export function courseMetaDescription(course: { title: string; category: string }) {
+  const { coreSkill } = courseSeoDetails(course.title, course.category);
+  return `Learn ${course.title} online: build ${coreSkill}. Pass the assessment to request an optional verifiable SkillDuck certificate.`;
+}
+
+export function formatCourseDuration(seconds: number) {
+  const minutes = Math.ceil(Math.max(0, seconds) / 60);
+  if (!minutes) return "Self-paced";
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.ceil(minutes / 60);
+  return `${hours} ${hours === 1 ? "hour" : "hours"}`;
+}
+
+export function courseFaqs(course: {
+  title: string;
+  category: string;
+  lessonCount: number;
+  estimatedSeconds: number;
+}) {
+  const details = courseSeoDetails(course.title, course.category);
+  const lessonLabel = course.lessonCount === 1 ? "lesson" : "lessons";
+  const durationAnswer = course.estimatedSeconds > 0
+    ? `The published lessons have an estimated study time of about ${formatCourseDuration(course.estimatedSeconds)}. The course is self-paced, so your actual completion time depends on review and practice.`
+    : `The course is self-paced${course.lessonCount ? ` and currently has ${course.lessonCount} published ${lessonLabel}` : ""}. Review the lesson materials and allow time for practice; there is no fixed weekly schedule.`;
+
+  return [
+    {
+      question: `Is ${course.title} suitable for beginners?`,
+      answer: `${details.audience} Check the syllabus to see the topics covered and start with any foundations you need; learning is self-paced.`,
+    },
+    {
+      question: `What practical skills will I learn in ${course.title}?`,
+      answer: `The course focuses on ${details.skills} You will work toward being able to ${details.outcome}, using ${details.tools}.`,
+    },
+    {
+      question: `How long does ${course.title} take to complete?`,
+      answer: durationAnswer,
+    },
+    {
+      question: `Can I earn a verifiable certificate for ${course.title}?`,
+      answer: "Learning and the assessment are available without upfront certificate payment. After passing the assessment, you may submit the certificate payment for review; once approved, the SkillDuck certificate has a unique ID that can be verified online.",
+    },
+  ];
 }
 
 export function courseDescription(course: {

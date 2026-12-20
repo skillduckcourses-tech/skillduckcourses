@@ -36,6 +36,7 @@ export default function Navigation() {
           <div className="nav-links">
             <Link href="/#courses" onClick={closeMenu}>Courses</Link>
             <Link href="/#roadmaps" onClick={closeMenu}>Roadmaps</Link>
+            <Link href="/guides" onClick={closeMenu}>Guides</Link>
             <Link href="/about" onClick={closeMenu}>About</Link>
             <Link href="/contact" onClick={closeMenu}>Contact</Link>
           </div>

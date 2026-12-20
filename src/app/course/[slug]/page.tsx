@@ -2,26 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { findCourse } from "@/src/lib/course-lookup";
 import { createDefaultCourseOutline } from "@/src/lib/course-outline";
-import { courseDescription, courseSeoDetails } from "@/src/lib/course-seo";
+import { courseDescription, courseFaqs as buildCourseFaqs, courseMetaDescription, courseSeoDetails } from "@/src/lib/course-seo";
 import { prisma } from "@/src/lib/prisma";
 import CourseView from "./course-view";
 
 const siteUrl = "https://skillduckcourses.site";
-
-const courseFaqs = [
-  {
-    question: "Can I take the assessment before finishing the lessons?",
-    answer: "Yes. SkillDuck allows students to take the course assessment directly. You can review the study materials first, but viewing progress is not a prerequisite for starting the exam.",
-  },
-  {
-    question: "When do I pay for a certificate?",
-    answer: "Learning and the assessment are available without upfront payment. After passing, submit the certificate payment for review to request an official verified certificate.",
-  },
-  {
-    question: "What does the course study guide contain?",
-    answer: "The study guide lists the lessons and descriptions published by the course team. Review the lesson materials for the detailed subject content and examples.",
-  },
-];
 
 function descriptionFor(course: { title: string; category: string; description: string | null }) {
   return courseDescription(course);
@@ -38,22 +23,21 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     };
   }
 
-  const description = descriptionFor(course).replace(/\s+/g, " ").trim();
-  const certificateDescription = description;
-  const shortDescription = certificateDescription.length > 160 ? `${certificateDescription.slice(0, 157).trimEnd()}...` : certificateDescription;
+  const description = courseMetaDescription(course);
+  const seoDetails = courseSeoDetails(course.title, course.category);
   const canonical = `/course/${encodeURIComponent(course.slug)}`;
   return {
-    title: `${course.title} Course with Certificate`,
-    description: shortDescription,
+    title: `${course.title} – Learn ${seoDetails.coreSkill} Online with Certificate`,
+    description,
     alternates: { canonical },
     openGraph: {
-      title: `${course.title} Course with Certificate | SkillDuck`,
-      description: shortDescription,
+      title: `${course.title} – Learn ${seoDetails.coreSkill} Online with Certificate | SkillDuck`,
+      description,
       url: canonical,
       siteName: "SkillDuck",
       type: "article",
     },
-    twitter: { card: "summary", title: `${course.title} Course | SkillDuck`, description: shortDescription },
+    twitter: { card: "summary", title: `${course.title} – Learn ${seoDetails.coreSkill} Online with Certificate | SkillDuck`, description },
   };
 }
 
@@ -67,13 +51,20 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
     prisma.lesson.findMany({
       where: { courseId: foundCourse.id },
       orderBy: { createdAt: "asc" },
-      select: { id: true, title: true, description: true, documentUrl: true, slideUrls: true },
+      select: { id: true, title: true, description: true, documentUrl: true, slideUrls: true, estimatedReadTime: true },
     }),
   ]);
   if (!course) notFound();
 
   const description = descriptionFor(course);
   const seoDetails = courseSeoDetails(course.title, course.category);
+  const courseLead = `${seoDetails.audience} Build the practical ability to ${seoDetails.outcome} with ${seoDetails.tools}. The course is self-paced and includes an assessment; learners who pass may request an optional verifiable SkillDuck certificate.`;
+  const faqs = buildCourseFaqs({
+    title: course.title,
+    category: course.category,
+    lessonCount: lessons.length,
+    estimatedSeconds: lessons.reduce((total, lesson) => total + Math.max(0, lesson.estimatedReadTime), 0),
+  });
   const relatedCourses = await prisma.course.findMany({
     where: { isPublished: true, category: course.category, id: { not: course.id } },
     orderBy: [{ isTrending: "desc" }, { ranking: "desc" }, { title: "asc" }],
@@ -105,15 +96,26 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
       { "@type": "ListItem", position: 2, name: course.title, item: `${siteUrl}/course/${encodeURIComponent(course.slug)}` },
     ],
   };
+  const faqData = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: { "@type": "Answer", text: faq.answer },
+    })),
+  };
 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbData).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqData).replace(/</g, "\\u003c") }} />
       <main className="course-view seo-course-layout">
         <article className="seo-course-copy">
           <p className="eyebrow">PUBLIC COURSE OVERVIEW</p>
           <h1>{course.title}</h1>
+          <p className="course-lead">{courseLead}</p>
           <section aria-labelledby="course-overview-heading">
             <h2 id="course-overview-heading">Course overview</h2>
             <p>{description}</p>
@@ -177,7 +179,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
         <section className="seo-faq" aria-labelledby="course-faq-heading">
           <p className="eyebrow">COURSE DETAILS</p>
           <h2 id="course-faq-heading">Frequently asked questions</h2>
-          {courseFaqs.map((faq) => (
+          {faqs.map((faq) => (
             <details key={faq.question}>
               <summary>{faq.question}</summary>
               <p>{faq.answer}</p>
