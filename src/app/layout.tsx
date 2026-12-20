@@ -8,7 +8,7 @@ import Navigation from "./navigation";
 import HelpDeskWidget from "@/src/components/HelpDeskWidget";
 
 const siteUrl = "https://skillduckcourses.site";
-const adsenseClient = process.env.NEXT_PUBLIC_GOOGLE_ADSENSE_CLIENT || "";
+const adsenseClient = "ca-pub-9427176234533227";
 const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
