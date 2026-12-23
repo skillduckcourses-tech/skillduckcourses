@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function Footer() {
   return (
-    <footer className="site-footer">
+    <footer className="site-footer" style={{ paddingBottom: "max(32px, calc(24px + env(safe-area-inset-bottom)))" }}>
       <div className="footer-main">
         <div className="footer-brand">
           <Link className="footer-logo" href="/" aria-label="SkillDuck home"><span className="brand-dot" aria-hidden="true" />SkillDuck</Link>
@@ -25,8 +25,8 @@ export default function Footer() {
         </nav>
       </div>
       <div className="footer-meta">
-        <span>Independent online learning for a changing world.</span>
-        <span>© {new Date().getFullYear()} SkillDuck. All rights reserved.</span>
+        <span style={{ minWidth: 0, maxWidth: "100%", overflowWrap: "anywhere" }}>Independent online learning for a changing world.</span>
+        <span style={{ minWidth: 0, maxWidth: "100%", overflowWrap: "anywhere" }}>© {new Date().getFullYear()} SkillDuck. All rights reserved.</span>
       </div>
     </footer>
   );
