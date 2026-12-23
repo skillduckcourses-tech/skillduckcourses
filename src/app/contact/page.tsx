@@ -20,7 +20,7 @@ export default function ContactPage() {
       <header className="legal-intro">
         <p className="home-eyebrow">We&apos;re here to help</p>
         <h1>Let&apos;s make it <span>clear.</span></h1>
-        <p>Questions about a course, your account, a certificate, or a payment review? Send us a note and our support team will follow up.</p>
+        <p>Questions about a course, your account, a certificate, or a payment review? Send us a note and our support team will follow up. The form provides a ticket reference, but we do not publish a general support response-time guarantee.</p>
       </header>
       <div className="contact-layout">
         <section className="contact-panel" aria-labelledby="contact-form-heading">
@@ -28,7 +28,7 @@ export default function ContactPage() {
           <ContactForm />
         </section>
         <aside className="contact-aside">
-          <div><p className="home-eyebrow">Email</p><a href="mailto:support@skillduckcourses.site">support@skillduckcourses.site</a><p>For account, course, certificate, or privacy questions.</p></div>
+          <div><p className="home-eyebrow">Email</p><a href="mailto:support@skillduckcourses.site">support@skillduckcourses.site</a><p>For account, course, certificate, or privacy questions. Payment verification is usually reviewed within 1–2 hours; that estimate is not a support response-time guarantee.</p></div>
           <div><p className="home-eyebrow">A helpful reminder</p><p>Never include your password, complete payment-card details, or digital wallet recovery phrase in a support request.</p></div>
           <div className="contact-legal-links"><a href="/privacy-policy">Read our Privacy Policy</a><a href="/terms">Review our Terms of Service</a></div>
         </aside>

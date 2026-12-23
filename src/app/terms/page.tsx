@@ -31,6 +31,7 @@ export default function TermsPage() {
         <section>
           <h2>5. Fees and payment review</h2>
           <p>Any applicable fees and payment instructions are shown in the relevant platform flow. Do not send payment details through public support messages. Where payment proof is requested, submit only the transaction reference and supporting information requested by SkillDuck. A submitted payment is not considered approved until it has been reviewed and the platform confirms its status.</p>
+          <p>These terms do not currently publish a general refund eligibility or cancellation deadline for certificate-payment submissions. Contact support before paying if you need clarification about a specific payment request. A payment or cancellation request is handled subject to applicable law and the details of the transaction; submitting a request does not itself confirm a refund.</p>
         </section>
         <section>
           <h2>6. Acceptable use</h2>
@@ -58,7 +59,7 @@ export default function TermsPage() {
         </section>
         <section>
           <h2>12. Contact</h2>
-          <p>Questions about these terms can be sent to <a href="mailto:support@skillduckcourses.site">support@skillduckcourses.site</a>.</p>
+          <p>SkillDuck is the service name used on this website. The operator&apos;s legal entity name and postal address are not currently published here. TODO: confirm and publish the verified operator name and address. Questions about these terms can be sent to <a href="mailto:support@skillduckcourses.site">support@skillduckcourses.site</a>.</p>
         </section>
       </article>
     </main>

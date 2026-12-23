@@ -118,6 +118,16 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
               ))}
             </ul>
           </section>
+          <section aria-labelledby="guide-related-heading">
+            <h2 id="guide-related-heading">Related guides</h2>
+            <ul>
+              {guide.relatedGuides.map((relatedGuide) => (
+                <li key={relatedGuide.slug}>
+                  <Link href={`/guides/${relatedGuide.slug}`}>{relatedGuide.title}</Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         </article>
       </main>
     </>

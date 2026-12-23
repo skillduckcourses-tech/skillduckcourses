@@ -23,11 +23,12 @@ export async function generateMetadata({ params }: { params: Promise<LessonParam
   const lesson = await getPublicLesson(await params);
   if (!lesson) return { title: "Lesson not found", robots: { index: false, follow: false } };
 
-  const description = (lesson.description || lesson.course.description || `Study ${lesson.title} in the ${lesson.course.title} course.`).replace(/\s+/g, " ").trim();
+  const fullDescription = (lesson.description || `Study ${lesson.title} in the ${lesson.course.title} course. Review the key ideas and apply them in a practical context.`).replace(/\s+/g, " ").trim();
+  const description = fullDescription.length > 160 ? `${fullDescription.slice(0, 157).trimEnd()}...` : fullDescription;
   const canonical = `/course/${lesson.course.slug}/lesson/${lesson.id}`;
   return {
     title: `${lesson.title} | ${lesson.course.title} Study Guide`,
-    description: description.length > 160 ? `${description.slice(0, 157).trimEnd()}...` : description,
+    description,
     alternates: { canonical },
     openGraph: {
       title: `${lesson.title} | ${lesson.course.title}`,

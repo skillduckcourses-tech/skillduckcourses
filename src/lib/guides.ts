@@ -13,6 +13,7 @@ export type Guide = {
   takeaways: string[];
   sections: { heading: string; blocks: GuideBlock[] }[];
   relatedCourses: { slug: string; title: string }[];
+  relatedGuides: { slug: string; title: string }[];
 };
 
 export const guides: Guide[] = [
@@ -119,6 +120,10 @@ export const guides: Guide[] = [
       },
     ],
     relatedCourses: [{ slug: "ai-fundamentals", title: "AI Fundamentals" }],
+    relatedGuides: [
+      { slug: "azure-fundamentals-study-roadmap", title: "Azure Fundamentals Study Roadmap for Beginners" },
+      { slug: "verify-online-certificates-and-showcase-them", title: "How Online Certificate Verification Works" },
+    ],
   },
   {
     slug: "azure-fundamentals-study-roadmap",
@@ -200,6 +205,10 @@ export const guides: Guide[] = [
       },
     ],
     relatedCourses: [{ slug: "azure-fundamentals", title: "Azure Fundamentals" }],
+    relatedGuides: [
+      { slug: "ai-fundamentals-study-roadmap-pakistan", title: "AI Fundamentals Study Roadmap for Beginners" },
+      { slug: "verify-online-certificates-and-showcase-them", title: "How Online Certificate Verification Works" },
+    ],
   },
   {
     slug: "build-reporting-dashboards-with-power-bi-and-excel",
@@ -291,6 +300,10 @@ export const guides: Guide[] = [
       { slug: "power-bi-visualization", title: "Power BI Visualization" },
       { slug: "excel-business-analytics", title: "Excel Business Analytics" },
     ],
+    relatedGuides: [
+      { slug: "verify-online-certificates-and-showcase-them", title: "How Online Certificate Verification Works" },
+      { slug: "ai-fundamentals-study-roadmap-pakistan", title: "AI Fundamentals Study Roadmap for Beginners" },
+    ],
   },
   {
     slug: "verify-online-certificates-and-showcase-them",
@@ -368,6 +381,10 @@ export const guides: Guide[] = [
     relatedCourses: [
       { slug: "power-bi-visualization", title: "Power BI Visualization" },
       { slug: "azure-fundamentals", title: "Azure Fundamentals" },
+    ],
+    relatedGuides: [
+      { slug: "build-reporting-dashboards-with-power-bi-and-excel", title: "Build Practical Reporting Dashboards with Power BI and Excel" },
+      { slug: "ai-fundamentals-study-roadmap-pakistan", title: "AI Fundamentals Study Roadmap for Beginners" },
     ],
   },
 ];

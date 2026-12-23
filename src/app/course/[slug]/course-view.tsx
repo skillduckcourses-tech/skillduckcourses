@@ -329,7 +329,7 @@ export default function CourseView({ slug, modules }: { slug: string; modules: C
         <p className="course-materials-note">
           {hasAssignedModules
             ? "Open a lesson above to review its published course material."
-            : "There are no published lesson materials for this course yet. Use the course-specific study path above for independent review; it is not tracked lesson progress."}
+            : "No lessons are published for this course yet. Use the suggested study path above to review its topics; it is for independent study and does not count toward tracked lesson progress."}
         </p>
       )}
 

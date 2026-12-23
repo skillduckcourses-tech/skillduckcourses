@@ -152,7 +152,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
             </article>
           )) : (
             <div className="seo-default-outline">
-              <p>This suggested study path is based on the course skills and tools; it is not the published lesson list. Official lessons will appear here when available.</p>
+              <p>This suggested reading path is based on the course skills and tools. Use it to guide independent study while published lesson materials are unavailable; it is not the published lesson list.</p>
               <ol>
                 {defaultOutline.map((module) => (
                   <li key={module.title}>

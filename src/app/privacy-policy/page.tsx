@@ -36,7 +36,8 @@ export default function PrivacyPolicyPage() {
         </section>
         <section>
           <h2>6. Security and retention</h2>
-          <p>We apply administrative and technical safeguards intended to protect information from unauthorized access, alteration, or loss. No internet transmission or storage system can be guaranteed completely secure. We retain information for as long as needed to provide the service, maintain account and certificate records, resolve disputes, and satisfy legal requirements.</p>
+          <p>We apply administrative and technical safeguards intended to protect information from unauthorized access, alteration, or loss. No internet transmission or storage system can be guaranteed completely secure. We retain information for as long as needed to provide the service, maintain account and certificate records, resolve disputes, and satisfy legal requirements. We do not currently publish fixed retention periods for each information category.</p>
+          <p>You may request access, correction, or deletion using the support contact below. We will review requests in light of service needs and any applicable account, certificate, dispute, or legal recordkeeping requirements; a request does not guarantee immediate deletion of every record.</p>
         </section>
         <section>
           <h2>7. Your choices and privacy rights</h2>

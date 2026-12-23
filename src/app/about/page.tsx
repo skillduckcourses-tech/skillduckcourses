@@ -38,8 +38,12 @@ export default function AboutPage() {
           <p>A SkillDuck certificate records learning completed through our platform. It is not a guarantee of employment, professional licensing, or accreditation by an outside institution.</p>
         </section>
         <section>
+          <h2>Operator information</h2>
+          <p>SkillDuck is the service name used on this website. The operator&apos;s legal entity name and postal address are not currently published here. TODO: confirm and publish the verified operator name and address.</p>
+        </section>
+        <section>
           <h2>Contact and learner support</h2>
-          <p>For questions about course access, assessments, certificate eligibility, or verification, contact <a href="mailto:support@skillduckcourses.site">support@skillduckcourses.site</a>. Our team can clarify platform processes but does not provide employment guarantees or professional licensing.</p>
+          <p>For questions about course access, assessments, certificate eligibility, or verification, contact <a href="mailto:support@skillduckcourses.site">support@skillduckcourses.site</a>. This is the support contact currently published on the site. Our team can clarify platform processes but does not provide employment guarantees or professional licensing.</p>
         </section>
         <section>
           <h2>What we value</h2>

@@ -9,6 +9,7 @@ export type CourseOutlineModule = {
 export function createDefaultCourseOutline(courseTitle: string, category: string): CourseOutlineModule[] {
   const subject = courseTitle.trim();
   const details = courseSeoDetails(subject, category);
+  const skills = details.skills.toLowerCase().replace(/[.!?;:,]+$/, "");
 
   return [
     {
@@ -21,7 +22,7 @@ export function createDefaultCourseOutline(courseTitle: string, category: string
     },
     {
       title: "Practise core skills",
-      description: `Work through examples involving ${details.skills.toLowerCase()} and check the reasoning behind each result.`,
+      description: `Work through examples involving ${skills}, then check the reasoning behind each result.`,
     },
     {
       title: "Apply the learning",

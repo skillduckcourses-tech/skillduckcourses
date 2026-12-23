@@ -120,7 +120,7 @@ export function isAiFundamentalsCourse(course: { title: string; category: string
 
 export function courseMetaDescription(course: { title: string; category: string }) {
   if (isAiFundamentalsCourse(course)) {
-    return "Learn Artificial Intelligence basics, prompt engineering, machine learning concepts, and real-world AI tools with a self-paced AI Fundamentals course and verifiable certificate for students and beginners in Pakistan.";
+    return "Study AI basics, prompt engineering, machine learning, and responsible AI at your pace. Learners who pass may request a verifiable SkillDuck certificate.";
   }
 
   const { coreSkill } = courseSeoDetails(course.title, course.category);
