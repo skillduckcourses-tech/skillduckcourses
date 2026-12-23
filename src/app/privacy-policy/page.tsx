@@ -8,7 +8,7 @@ export default function PrivacyPolicyPage() {
       <header className="legal-intro">
         <p className="home-eyebrow">Legal · Last updated December 4, 2026</p>
         <h1>Privacy, with <span>clarity.</span></h1>
-        <p>This policy explains what information SkillDuck collects, how it is used, and the choices available to you.</p>
+        <p>SkillDuck operates skillduckcourses.site. This policy explains what information is handled, how it is used, and the choices available to you.</p>
       </header>
       <article className="legal-card">
         <section>
@@ -19,6 +19,7 @@ export default function PrivacyPolicyPage() {
         <section>
           <h2>2. How we use information</h2>
           <p>We use information to create and secure accounts, provide courses and track progress, operate assessments, review and verify certificate requests, respond to support inquiries, maintain the platform, prevent misuse, and meet legal obligations. Where possible, service analytics are used in aggregate to understand platform performance.</p>
+          <p>Human support is available 24/7 through the Contact form and support@skillduckcourses.site. The on-site AI support bot provides instant navigation, course FAQs, and basic help; billing reviews, refund claims, and account escalations are handled by human support.</p>
         </section>
         <section>
           <h2>3. Cookies and similar technologies</h2>
@@ -36,8 +37,8 @@ export default function PrivacyPolicyPage() {
         </section>
         <section>
           <h2>6. Security and retention</h2>
-          <p>We apply administrative and technical safeguards intended to protect information from unauthorized access, alteration, or loss. No internet transmission or storage system can be guaranteed completely secure. We retain information for as long as needed to provide the service, maintain account and certificate records, resolve disputes, and satisfy legal requirements. We do not currently publish fixed retention periods for each information category.</p>
-          <p>You may request access, correction, or deletion using the support contact below. We will review requests in light of service needs and any applicable account, certificate, dispute, or legal recordkeeping requirements; a request does not guarantee immediate deletion of every record.</p>
+          <p>We apply administrative and technical safeguards intended to protect information from unauthorized access, alteration, or loss. No internet transmission or storage system can be guaranteed completely secure. Account records, assessment and attempt logs, certificate verification data, and support inquiries are retained while required to operate the service, verify certificates, or meet legal obligations.</p>
+          <p>Deletion or anonymization requests are handled where permitted. You may submit a request using the support contact below.</p>
         </section>
         <section>
           <h2>7. Your choices and privacy rights</h2>

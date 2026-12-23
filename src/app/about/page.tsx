@@ -39,11 +39,12 @@ export default function AboutPage() {
         </section>
         <section>
           <h2>Operator information</h2>
-          <p>SkillDuck is the service name used on this website. The operator&apos;s legal entity name and postal address are not currently published here. TODO: confirm and publish the verified operator name and address.</p>
+          <p>SkillDuck operates skillduckcourses.site.</p>
         </section>
         <section>
           <h2>Contact and learner support</h2>
-          <p>For questions about course access, assessments, certificate eligibility, or verification, contact <a href="mailto:support@skillduckcourses.site">support@skillduckcourses.site</a>. This is the support contact currently published on the site. Our team can clarify platform processes but does not provide employment guarantees or professional licensing.</p>
+          <p>Human support is available 24/7 through the Contact form and at <a href="mailto:support@skillduckcourses.site">support@skillduckcourses.site</a>. The on-site AI support bot provides instant navigation, course FAQs, and basic help. Billing reviews, refund claims, and account escalations are handled by the human support team.</p>
+          <p>For refund eligibility, review the <a href="/terms#refund-cancellation">Refund &amp; Cancellation Policy</a>. SkillDuck support can clarify platform processes but does not provide employment guarantees or professional licensing.</p>
         </section>
         <section>
           <h2>What we value</h2>

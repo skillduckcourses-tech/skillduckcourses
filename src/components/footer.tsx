@@ -20,6 +20,7 @@ export default function Footer() {
           <p className="footer-heading">Policies &amp; support</p>
           <Link href="/privacy-policy">Privacy Policy</Link>
           <Link href="/terms">Terms of Service</Link>
+          <Link href="/terms#refund-cancellation">Refund &amp; Cancellation Policy</Link>
           <a className="support-email" href="mailto:support@skillduckcourses.site">support@skillduckcourses.site</a>
         </nav>
       </div>

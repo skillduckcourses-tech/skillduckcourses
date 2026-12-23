@@ -20,7 +20,7 @@ export default function ContactPage() {
       <header className="legal-intro">
         <p className="home-eyebrow">We&apos;re here to help</p>
         <h1>Let&apos;s make it <span>clear.</span></h1>
-        <p>Questions about a course, your account, a certificate, or a payment review? Send us a note and our support team will follow up. The form provides a ticket reference, but we do not publish a general support response-time guarantee.</p>
+        <p>Questions about a course, your account, a certificate, or a payment review? Human support is available 24/7 through the Contact form and email.</p>
       </header>
       <div className="contact-layout">
         <section className="contact-panel" aria-labelledby="contact-form-heading">
@@ -28,7 +28,12 @@ export default function ContactPage() {
           <ContactForm />
         </section>
         <aside className="contact-aside">
-          <div><p className="home-eyebrow">Email</p><a href="mailto:support@skillduckcourses.site">support@skillduckcourses.site</a><p>For account, course, certificate, or privacy questions. Payment verification is usually reviewed within 1–2 hours; that estimate is not a support response-time guarantee.</p></div>
+          <div>
+            <p className="home-eyebrow">Email</p>
+            <a href="mailto:support@skillduckcourses.site">support@skillduckcourses.site</a>
+            <p>Human support is available 24/7 by email and through the Contact form. The on-site AI support bot provides instant navigation, course FAQs, and basic help; billing reviews, refund claims, and account escalations are handled by human support.</p>
+            <p>Payment verification is usually reviewed within 1–2 hours. See the <a href="/terms#refund-cancellation">Refund &amp; Cancellation Policy</a> for refund eligibility.</p>
+          </div>
           <div><p className="home-eyebrow">A helpful reminder</p><p>Never include your password, complete payment-card details, or digital wallet recovery phrase in a support request.</p></div>
           <div className="contact-legal-links"><a href="/privacy-policy">Read our Privacy Policy</a><a href="/terms">Review our Terms of Service</a></div>
         </aside>
