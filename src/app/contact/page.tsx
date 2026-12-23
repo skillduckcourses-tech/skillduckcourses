@@ -31,8 +31,8 @@ export default function ContactPage() {
           <div>
             <p className="home-eyebrow">Email</p>
             <a href="mailto:support@skillduckcourses.site">support@skillduckcourses.site</a>
-            <p>Human support is available 24/7 by email and through the Contact form. The on-site AI support bot provides instant navigation, course FAQs, and basic help; billing reviews, refund claims, and account escalations are handled by human support.</p>
-            <p>Payment verification is usually reviewed within 1–2 hours. See the <a href="/terms#refund-cancellation">Refund &amp; Cancellation Policy</a> for refund eligibility.</p>
+            <p>Human support is available 24/7 by email and through the Contact form. The on-site AI support bot is limited to instant navigation, course FAQs, and basic help. Billing reviews, refund claims, and account escalations are handled by human support.</p>
+            <p>After five failed assessment or test attempts, learners may request a fee refund. Human review verifies the account and attempt logs, checks that no certificate has been issued or claimed, and runs anti-abuse and chargeback checks; five failures alone do not guarantee approval. See the <a href="/terms#refund-cancellation">Refund &amp; Cancellation Policy</a>. Payment verification is usually reviewed within 1–2 hours.</p>
           </div>
           <div><p className="home-eyebrow">A helpful reminder</p><p>Never include your password, complete payment-card details, or digital wallet recovery phrase in a support request.</p></div>
           <div className="contact-legal-links"><a href="/privacy-policy">Read our Privacy Policy</a><a href="/terms">Review our Terms of Service</a></div>

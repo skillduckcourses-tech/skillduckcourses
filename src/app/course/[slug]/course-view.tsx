@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createDefaultCourseOutline, type CourseOutlineModule } from "@/src/lib/course-outline";
@@ -30,6 +31,21 @@ type CourseData = {
 };
 
 type ExamGate = { canStartExam: boolean; completedLessons: number; totalLessons: number; progressPercent: number };
+
+function safeAssetUrl(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const input = value.trim();
+  if (!input || /^(?:coming soon|placeholder|tbd|todo)$/i.test(input)) return null;
+  if (input.startsWith("/") && !input.startsWith("//")) return input === "/" ? null : input;
+  if (!/^https?:\/\//i.test(input)) return null;
+
+  try {
+    const url = new URL(input);
+    return url.hostname && (url.protocol === "http:" || url.protocol === "https:") ? input : null;
+  } catch {
+    return null;
+  }
+}
 
 async function readJsonResponse<T>(response: Response): Promise<T> {
   const text = await response.text();
@@ -200,14 +216,23 @@ export default function CourseView({ slug, modules }: { slug: string; modules: C
     router.push(`/exam?examId=${body.examId}`);
   }
 
-  if (!data) return <section className="course-view" aria-live="polite" aria-busy={!error}>{error ? <p className="login-error" role="alert">{error}</p> : null}</section>;
+  if (!data) return <section className="course-view" aria-live="polite" aria-busy={!error}>{error ? <p className="login-error" role="alert">{error}</p> : <p role="status">Loading course materials...</p>}</section>;
   if (!data.course) return <section className="course-view"><p className="login-error">Course details are unavailable.</p></section>;
 
   const duration = data.video?.durationSeconds || data.lesson?.estimatedReadTime || 600;
   const activeSeconds = Math.max(watched, readingSeconds);
   const eligible = examGate.canStartExam;
-  const pdfResources = data.resources.filter((resource) => resource.contentType === "PDF");
-  const generatedDocumentUrl = data.lesson?.isPdfDocument ? data.lesson.documentUrl || pdfResources[0]?.sourceUrl || null : null;
+  const resources = Array.isArray(data.resources) ? data.resources : [];
+  const pdfResources = resources.filter((resource) => resource.contentType === "PDF");
+  const pdfResourceUrl = pdfResources
+    .map((resource) => safeAssetUrl(resource.sourceUrl))
+    .find((url): url is string => url !== null) ?? null;
+  const lessonSlideUrls = Array.isArray(data.lesson?.slideUrls)
+    ? data.lesson.slideUrls.map(safeAssetUrl).filter((url): url is string => url !== null)
+    : [];
+  const generatedDocumentUrl = data.lesson?.isPdfDocument
+    ? safeAssetUrl(data.lesson.documentUrl) || pdfResourceUrl
+    : null;
   const certificateStatus = data.certificate?.status || (data.progress.isCompleted ? "PASSED" : null);
   const certificateHash = data.certificate?.verificationHash ?? null;
   const isCourseCompleted = Boolean(data.progress.isCompleted || certificateStatus);
@@ -261,7 +286,7 @@ export default function CourseView({ slug, modules }: { slug: string; modules: C
           {hasPlayableVideo && data.lesson.description ? <p>{data.lesson.description}</p> : null}
           <div className="lesson-meta">
             <span>{data.lesson.hasVideo ? "Video lesson" : "Slide lesson"}</span>
-            <span>{data.lesson.slideUrls.length} slide(s)</span>
+            <span>{lessonSlideUrls.length} slide(s)</span>
             <span>{data.lesson.estimatedReadTime}s target</span>
           </div>
           <button type="button" className="course-action" onClick={() => router.push(`/course/${slug}/lesson/${data.lesson?.id}`)}>
@@ -299,26 +324,26 @@ export default function CourseView({ slug, modules }: { slug: string; modules: C
           </div>
           <p className="watch-status">{Math.floor((activeSeconds / duration) * 100)}% watched. You can take the assessment whenever you are ready.</p>
         </>
-      ) : data.lesson && ((data.lesson.slideUrls.length > 0) || generatedDocumentUrl) ? (
+      ) : data.lesson && (lessonSlideUrls.length > 0 || generatedDocumentUrl) ? (
         <div className="slide-preview">
           {generatedDocumentUrl ? (
             <div className="pdf-reader">
               <iframe title="Generated course PDF" src={generatedDocumentUrl} loading="lazy" />
             </div>
-          ) : data.lesson.slideUrls.slice(0, 3).map((url, index) => (
-            <div className="slide-card" key={`${url}-${index}`}>
+          ) : lessonSlideUrls.slice(0, 3).map((url, index) => (
+            <div className="slide-card" key={`${url}-${index}`} style={{ position: "relative" }}>
               {url.toLowerCase().endsWith(".pdf") ? (
                 <embed src={url} title={`Slide ${index + 1}`} />
               ) : /\.(png|jpe?g|webp)$/i.test(url) ? (
-                <img src={url} alt={`Slide ${index + 1}`} loading="lazy" decoding="async" />
+                <Image src={url} alt={`Lesson slide ${index + 1}`} fill sizes="(max-width: 640px) 100vw, 33vw" unoptimized />
               ) : <a className="resource-link" href={url}>Download lesson file {index + 1}</a>}
             </div>
           ))}
         </div>
-      ) : data.readingOnly ? (
+      ) : data.readingOnly && pdfResourceUrl ? (
         <>
           <div className="pdf-reader">
-            <iframe title="Course reading material" src={pdfResources[0]?.sourceUrl} loading="lazy" />
+            <iframe title="Course reading material" src={pdfResourceUrl} loading="lazy" />
           </div>
           <div className="watch-progress">
             <span style={{ width: `${Math.min(100, (readingSeconds / duration) * 100)}%` }} />
@@ -327,7 +352,9 @@ export default function CourseView({ slug, modules }: { slug: string; modules: C
         </>
       ) : (
         <p className="course-materials-note">
-          {hasAssignedModules
+          {data.readingOnly
+            ? "Course reading material is unavailable right now. Use the syllabus above to review the published lessons or suggested study path."
+            : hasAssignedModules
             ? "Open a lesson above to review its published course material."
             : "No lessons are published for this course yet. Use the suggested study path above to review its topics; it is for independent study and does not count toward tracked lesson progress."}
         </p>

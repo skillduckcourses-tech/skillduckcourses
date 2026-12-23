@@ -32,7 +32,7 @@ export default function TermsPage() {
           <h2>5. Fees and payment review</h2>
           <p>Any applicable fees and payment instructions are shown in the relevant platform flow. Do not send payment details through public support messages. Where payment proof is requested, submit only the transaction reference and supporting information requested by SkillDuck. A submitted payment is not considered approved until it has been reviewed and the platform confirms its status.</p>
           <h3 id="refund-cancellation">Refund &amp; Cancellation Policy</h3>
-          <p>Learners who fail an assessment or test five times are eligible to request a fee refund. Refund eligibility is subject to account and attempt-log verification, confirmation that no certificate has been issued or claimed, and anti-abuse and chargeback checks. Contact human support through the Contact form or at support@skillduckcourses.site to request a review.</p>
+          <p>Learners who fail an assessment or test five times may request a fee refund. Human support verifies the account and attempt logs, confirms that no certificate has been issued or claimed, and completes anti-abuse and chargeback checks before determining eligibility. Five failed attempts alone do not guarantee approval. The AI support bot does not handle refund claims; contact human support through the Contact form or at support@skillduckcourses.site to request a review.</p>
           <p>You may stop using SkillDuck at any time, as described in Section 11. Stopping use does not itself satisfy the refund eligibility checks above.</p>
         </section>
         <section>
@@ -61,7 +61,7 @@ export default function TermsPage() {
         </section>
         <section>
           <h2>12. Contact</h2>
-          <p>SkillDuck operates skillduckcourses.site. Human support is available 24/7 through the Contact form and at <a href="mailto:support@skillduckcourses.site">support@skillduckcourses.site</a>. The on-site AI support bot provides instant navigation, course FAQs, and basic help; billing reviews, refund claims, and account escalations are handled by human support.</p>
+          <p>SkillDuck operates skillduckcourses.site. Human support is available 24/7 through the Contact form and at <a href="mailto:support@skillduckcourses.site">support@skillduckcourses.site</a>. The on-site AI support bot is limited to instant navigation, course FAQs, and basic help. Billing reviews, refund claims, and account escalations are handled by human support.</p>
         </section>
       </article>
     </main>
