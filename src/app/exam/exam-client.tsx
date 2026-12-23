@@ -9,6 +9,35 @@ type Result = { score: number; passed: boolean; timedOut: boolean; warnings: num
 
 const MAX_WARNINGS = 3;
 
+function normalizeQuestions(value: unknown): Question[] | null {
+  if (!Array.isArray(value) || value.length === 0) return null;
+
+  const questions: Question[] = [];
+  const ids = new Set<string>();
+  for (const candidate of value) {
+    if (!candidate || typeof candidate !== "object") return null;
+    const question = candidate as Record<string, unknown>;
+    const id = typeof question.id === "string"
+      ? question.id.trim()
+      : typeof question.id === "number" && Number.isSafeInteger(question.id)
+        ? String(question.id)
+        : "";
+    const text = typeof question.text === "string" ? question.text : "";
+    if (!id || !text.trim() || !Array.isArray(question.options) || question.options.length !== 4) return null;
+    const options: string[] = [];
+    for (const option of question.options) {
+      if (typeof option !== "string" || !option.trim()) return null;
+      options.push(option);
+    }
+    if (ids.has(id) || new Set(options.map((option) => option.trim().toLowerCase())).size !== 4) return null;
+
+    ids.add(id);
+    questions.push({ id, text, options });
+  }
+
+  return questions;
+}
+
 export default function ExamClient() {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [examTitle, setExamTitle] = useState("Live assessment");
@@ -17,11 +46,13 @@ export default function ExamClient() {
   const [warnings, setWarnings] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const submitting = useRef(false);
   const examId = useSearchParams().get("examId") || "";
+  const hasValidQuestions = questions.length > 0;
 
   const submit = useCallback(async (timedOut = false, warningCount = warnings) => {
-    if (submitting.current) return;
+    if (submitting.current || questions.length === 0) return;
     submitting.current = true;
     const response = await fetch(`/api/exams/${examId}/submit`, {
       method: "POST",
@@ -29,22 +60,28 @@ export default function ExamClient() {
       body: JSON.stringify({ answers, timedOut, warnings: warningCount }),
     });
     if (response.ok) setResult((await response.json()) as Result);
-  }, [answers, warnings, examId]);
+  }, [answers, warnings, examId, questions.length]);
 
   useEffect(() => {
     if (!examId) return;
     fetch(`/api/exams/${examId}`)
-      .then((response) => response.json())
-      .then((data: { title?: string; questions: Question[]; durationSeconds: number }) => {
-        setExamTitle(data.title || "Live assessment");
-        setQuestions(data.questions);
-        setSecondsLeft(data.durationSeconds);
+      .then(async (response) => {
+        const data = await response.json() as { title?: unknown; questions?: unknown; durationSeconds?: unknown; error?: unknown };
+        if (!response.ok) throw new Error("The assessment could not be loaded. Return to your dashboard and try again.");
+        const validQuestions = normalizeQuestions(data.questions);
+        if (typeof data.title === "string" && data.title.trim()) setExamTitle(data.title);
+        setQuestions(validQuestions || []);
+        setSecondsLeft(typeof data.durationSeconds === "number" && Number.isFinite(data.durationSeconds) ? Math.max(0, Math.floor(data.durationSeconds)) : 0);
+        setLoading(false);
+      })
+      .catch((error: unknown) => {
+        setLoadError(error instanceof Error ? error.message : "The assessment could not be loaded. Return to your dashboard and try again.");
         setLoading(false);
       });
   }, [examId]);
 
   useEffect(() => {
-    if (loading || result || secondsLeft <= 0) return;
+    if (loading || !hasValidQuestions || result || secondsLeft <= 0) return;
     const timer = window.setInterval(() => setSecondsLeft((value) => {
       if (value <= 1) {
         void submit(true);
@@ -53,10 +90,10 @@ export default function ExamClient() {
       return value - 1;
     }), 1000);
     return () => window.clearInterval(timer);
-  }, [loading, result, secondsLeft, submit]);
+  }, [loading, hasValidQuestions, result, secondsLeft, submit]);
 
   useEffect(() => {
-    if (loading || result) return;
+    if (loading || !hasValidQuestions || result) return;
     const warn = () => {
       setWarnings((current) => {
         const next = current + 1;
@@ -79,9 +116,16 @@ export default function ExamClient() {
       document.removeEventListener("paste", blockClipboard);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [loading, result, submit]);
+  }, [loading, hasValidQuestions, result, submit]);
 
-  if (loading) return <main className="exam-shell"><p>Preparing your examination...</p></main>;
+  if (loading || !hasValidQuestions) {
+    return (
+      <main className="exam-shell" aria-live="polite">
+        {loadError ? <p className="login-error" role="alert">{loadError}</p> : null}
+        <Link className="text-link" href="/dashboard">Return to dashboard</Link>
+      </main>
+    );
+  }
   if (result) {
     return <main className="exam-shell result"><p className="eyebrow">SESSION CLOSED</p><h1>{result.passed ? "Assessment passed" : "Assessment submitted"}</h1><div className="score">{result.score}<span>/100</span></div><p>{result.timedOut ? "Your answers were submitted automatically when the timer ended." : result.warnings >= MAX_WARNINGS ? "The session was locked after three proctoring warnings." : "Your answers have been recorded."}</p>{result.passed && result.paymentRequired ? <div className="result-actions"><p>Excellent work. Your certificate is ready to unlock — complete the payment step to receive the official verified credential.</p><Link className="submit-button" href={result.courseSlug ? `/checkout?course=${encodeURIComponent(result.courseSlug)}` : "/checkout"}>Unlock certificate & pay</Link><Link className="text-link" href="/dashboard">Go to dashboard</Link></div> : result.certificate ? <div className="result-actions"><Link className="submit-button" href={`/certificates/${encodeURIComponent(result.certificate.verificationHash)}`}>View certificate</Link><Link className="text-link" href="/dashboard">Go to dashboard</Link></div> : <div className="result-actions"><Link className="submit-button" href="/dashboard">Go to dashboard</Link></div>}<Link className="text-link" href="/">Return home</Link></main>;
   }
