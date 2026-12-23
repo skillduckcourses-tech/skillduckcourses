@@ -1,7 +1,7 @@
 import { pageMetadata } from "@/src/lib/seo";
 import ContactForm from "./contact-form";
 
-export const metadata = pageMetadata("Contact SkillDuck", "Contact SkillDuck for account, course, payment review, and certificate verification support.", "/contact");
+export const metadata = pageMetadata("Contact", "Contact SkillDuck for account, course, payment review, and certificate verification support.", "/contact");
 
 export default function ContactPage() {
   const breadcrumbData = {

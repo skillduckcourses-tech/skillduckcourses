@@ -29,7 +29,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
     select: { id: true, title: true, description: true, hasVideo: true, slideUrls: true, documentUrl: true, isPdfDocument: true, pdfPageCount: true, estimatedReadTime: true },
   });
   if (new URL(_request.url).searchParams.has("lessonId") && !lesson) return NextResponse.json({ error: "Lesson not found for this course." }, { status: 404 });
-  const resourceVideo = course.resources.find((resource) => resource.contentType === "YOUTUBE");
+  const resourceVideo = course.resources.find((resource) =>
+    resource.contentType === "YOUTUBE" && youtubeVideoId(resource.sourceUrl)
+  );
   const courseVideo = course.videos.find((candidate) =>
     youtubeVideoId(candidate.videoId) === candidate.videoId
   ) || course.videos.find((candidate) => youtubeVideoId(candidate.videoId));
@@ -37,7 +39,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   const video = courseVideo && courseVideoId
     ? { kind: "youtube" as const, sourceUrl: `https://www.youtube.com/embed/${courseVideoId}`, videoId: courseVideoId, title: courseVideo.title, durationSeconds: courseVideo.durationSeconds }
     : resourceVideo
-      ? { kind: youtubeVideoId(resourceVideo.sourceUrl) ? "youtube" as const : "file" as const, sourceUrl: youtubeVideoId(resourceVideo.sourceUrl) ? `https://www.youtube.com/embed/${youtubeVideoId(resourceVideo.sourceUrl)}` : resourceVideo.sourceUrl, videoId: youtubeVideoId(resourceVideo.sourceUrl) || "", title: resourceVideo.title, durationSeconds: 600 }
+      ? { kind: "youtube" as const, sourceUrl: `https://www.youtube.com/embed/${youtubeVideoId(resourceVideo.sourceUrl)}`, videoId: youtubeVideoId(resourceVideo.sourceUrl) || "", title: resourceVideo.title, durationSeconds: 600 }
       : null;
   return NextResponse.json({ course: { slug: course.slug, title: course.title, description: course.description, category: course.category, price: COURSE_PRICE_PKR }, lesson: lesson ? { ...lesson, slideUrls: lesson.slideUrls ?? [] } : null, video, resources: course.resources, readingOnly: !video && (Boolean(lesson?.isPdfDocument) || course.resources.some((resource) => resource.contentType === "PDF")), exam: course.exams[0] || null, isPaid: Boolean(enrollment || paidPayment), progress: { ...(progress || { watchedSeconds: 0, readingSeconds: 0, points: 0, isCompleted: false }), isCompleted: Boolean(passedExam || certificate) }, certificate: certificate || null });
 }

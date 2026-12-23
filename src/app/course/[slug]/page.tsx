@@ -75,7 +75,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
     take: 3,
     select: { slug: true, title: true },
   });
-  const defaultOutline = createDefaultCourseOutline(course.title);
+  const defaultOutline = createDefaultCourseOutline(course.title, course.category);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Course",
@@ -122,10 +122,8 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
           <p className="course-lead">{courseLead}</p>
           <section aria-labelledby="course-overview-heading">
             <h2 id="course-overview-heading">Course overview</h2>
-            <p>{description}</p>
-            <p>Subject area: {String(course.category).toLowerCase().replace(/_/g, " ")}.</p>
+            {description !== seoDetails.description ? <p>{description}</p> : null}
             <p>Students may study the published resources at their own pace and take the assessment directly. A certificate is optional and requires passing the assessment, payment submission, and approval.</p>
-            <p><strong>Learning outcomes:</strong> Understand the core concepts covered by this course, apply the practical lessons to relevant tasks, complete the course assessment, and prepare for a verifiable SkillDuck certificate after approval.</p>
           </section>
         </article>
 
@@ -147,14 +145,14 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
           {lessons.length ? lessons.map((lesson, index) => (
             <article className="seo-module" key={lesson.id}>
               <h3>{`${index + 1}. ${lesson.title}`}</h3>
-              {lesson.description ? <p>{lesson.description}</p> : <p>Open this lesson to review its published course material.</p>}
+              {lesson.description ? <p>{lesson.description}</p> : null}
               <a href={`/course/${course.slug}/lesson/${lesson.id}`}>Open lesson</a>
               {lesson.documentUrl && <a className="resource-link" href={lesson.documentUrl}>Open PDF study material</a>}
               {lesson.slideUrls.filter((url) => url.toLowerCase().endsWith(".pdf")).map((url) => <a className="resource-link" href={url} key={url}>Open lesson PDF</a>)}
             </article>
           )) : (
             <div className="seo-default-outline">
-              <p>This suggested Zero-to-Advanced outline is a planning guide. Official lesson materials and progress tracking will appear here when published.</p>
+              <p>This suggested study path is based on the course skills and tools; it is not the published lesson list. Official lessons will appear here when available.</p>
               <ol>
                 {defaultOutline.map((module) => (
                   <li key={module.title}>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { videoFileUrl, youtubeVideoId } from "@/src/lib/youtube";
 
 type YouTubePlayer = {
   getCurrentTime(): number;
@@ -78,6 +79,9 @@ export default function LessonPage() {
   const activeSecondsSinceHeartbeatRef = useRef(0);
   const youtubePlayerRef = useRef<YouTubePlayer | null>(null);
   const htmlVideoRef = useRef<HTMLVideoElement>(null);
+  const lessonVideoId = data?.video?.kind === "youtube" ? youtubeVideoId(data.video.sourceUrl) : null;
+  const fileVideoUrl = data?.video?.kind === "file" ? videoFileUrl(data.video.sourceUrl) : null;
+  const hasPlayableVideo = Boolean(lessonVideoId || fileVideoUrl);
 
   useEffect(() => {
     if (!slug) return;
@@ -88,7 +92,7 @@ export default function LessonPage() {
         setData(body as CourseData);
       })
       .catch((loadError: unknown) => setError(loadError instanceof Error ? loadError.message : "Lesson could not be loaded."));
-  }, [slug]);
+  }, [slug, lessonId]);
 
   useEffect(() => {
     if (!data?.lesson) return;
@@ -130,7 +134,7 @@ export default function LessonPage() {
   }, []);
 
   useEffect(() => {
-    if (!data?.video || data.video.kind !== "youtube") return;
+    if (!lessonVideoId) return;
     let active = true;
     let poll: number | undefined;
     const connect = () => {
@@ -189,17 +193,17 @@ export default function LessonPage() {
       isVideoPlayingRef.current = false;
       setIsVideoPlaying(false);
     };
-  }, [data?.video]);
+  }, [lessonVideoId]);
 
   useEffect(() => {
     if (!data?.lesson) return;
     const timer = window.setInterval(() => {
-      if (!isFocusedRef.current || (data.lesson?.hasVideo && !isVideoPlayingRef.current)) return;
+      if (!isFocusedRef.current || (hasPlayableVideo && !isVideoPlayingRef.current)) return;
       activeSecondsSinceHeartbeatRef.current += 1;
       setElapsedSeconds((current) => Math.min(current + 1, data.lesson ? data.lesson.estimatedReadTime * 2 : 1800));
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [data?.lesson]);
+  }, [data?.lesson, hasPlayableVideo]);
 
   useEffect(() => {
     if (!data?.lesson) return;
@@ -250,7 +254,7 @@ export default function LessonPage() {
   }
 
   if (!data || !data.lesson) {
-    return <main className="course-view"><p>{error || "Loading lesson..."}</p></main>;
+    return <main className="course-view" aria-live="polite" aria-busy={!error}>{error ? <p className="login-error" role="alert">{error}</p> : null}</main>;
   }
 
   if (lessonId && data.lesson.id !== lessonId) {
@@ -261,18 +265,18 @@ export default function LessonPage() {
     <main className="course-view lesson-page">
       <p className="eyebrow">LESSON</p>
       <h2>{data.lesson.title}</h2>
-      {data.lesson.description ? <p className="course-lead">{data.lesson.description}</p> : null}
+      {hasPlayableVideo && data.lesson.description ? <p className="course-lead">{data.lesson.description}</p> : null}
 
       <div className="lesson-status">
         <span>{elapsedSeconds}s / {requiredSeconds}s required</span>
-        <span>{data.lesson.hasVideo && !isVideoPlaying ? "Play video while this tab is focused" : canContinue ? "80% complete — ready for MCQ" : isFocused ? "Viewing progress" : "Return to this focused tab to continue"}</span>
+        <span>{hasPlayableVideo && !isVideoPlaying ? "Play video while this tab is focused" : canContinue ? "80% complete — ready for MCQ" : isFocused ? "Viewing progress" : "Return to this focused tab to continue"}</span>
       </div>
 
       <div className="watch-progress">
         <span style={{ width: `${requiredSeconds ? Math.min(100, (elapsedSeconds / requiredSeconds) * 100) : 0}%` }} />
       </div>
 
-      {!data.lesson.hasVideo && (data.lesson.isPdfDocument || data.lesson.documentUrl || data.lesson.slideUrls.length > 0) ? (
+      {!hasPlayableVideo && (data.lesson.isPdfDocument || data.lesson.documentUrl || data.lesson.slideUrls.length > 0) ? (
         <div className="slide-viewer">
           {data.lesson.isPdfDocument && data.lesson.documentUrl ? (
             <div className="pdf-reader">
@@ -290,17 +294,26 @@ export default function LessonPage() {
         </div>
       ) : null}
 
-      {data.lesson.hasVideo && data.video?.kind === "youtube" ? (
+      {!hasPlayableVideo ? (
+        <article className="lesson-summary" aria-labelledby="lesson-reading-heading">
+          <h3 id="lesson-reading-heading">Lesson reading</h3>
+          <p>{data.lesson.description || data.course.description || `This lesson focuses on ${data.lesson.title}. Review the topic and consider how it applies to the practical skills covered in this course.`}</p>
+          <p><strong>Study topic:</strong> {data.lesson.title}</p>
+          <p><strong>Suggested review time:</strong> {Math.ceil(data.lesson.estimatedReadTime / 60)} minutes</p>
+        </article>
+      ) : null}
+
+      {lessonVideoId ? (
         <div className="video-frame">
-          <iframe id="skillduck-lesson-youtube" title={data.video.title} src={youtubePlayerUrl(data.video.sourceUrl)} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
+          <iframe id="skillduck-lesson-youtube" title={data.video?.title} src={youtubePlayerUrl(`https://www.youtube.com/embed/${lessonVideoId}`)} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
         </div>
       ) : null}
-      {data.lesson.hasVideo && data.video?.kind === "file" ? (
+      {!lessonVideoId && data.video?.kind === "file" && fileVideoUrl ? (
         <div className="video-frame">
           <video
             ref={htmlVideoRef}
             preload="metadata"
-            src={data.video.sourceUrl}
+            src={fileVideoUrl}
             title={data.video.title}
             onPlay={(event) => {
               if (!isFocusedRef.current) {

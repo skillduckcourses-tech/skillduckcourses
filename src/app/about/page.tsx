@@ -1,7 +1,7 @@
 import { pageMetadata } from "@/src/lib/seo";
 import Link from "next/link";
 
-export const metadata = pageMetadata("About SkillDuck", "Learn about SkillDuck’s practical, self-paced learning pathways, assessments, and verified certificate process.", "/about");
+export const metadata = pageMetadata("About", "Learn about SkillDuck’s practical, self-paced learning pathways, assessments, and verified certificate process.", "/about");
 
 export default function AboutPage() {
   const breadcrumbData = {

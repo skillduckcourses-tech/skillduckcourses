@@ -6,11 +6,11 @@ const siteUrl = "https://skillduckcourses.site";
 
 export const metadata: Metadata = {
   title: "Practical Learning Guides for Tech Skills",
-  description: "Explore practical guides on Azure fundamentals, reporting dashboards, and verifiable online certificates for learners in Pakistan.",
+  description: "Explore practical guides on AI and Azure fundamentals, reporting dashboards, and verifiable online certificates for learners in Pakistan.",
   alternates: { canonical: "/guides" },
   openGraph: {
     title: "Practical Learning Guides | SkillDuck",
-    description: "Step-by-step guides to cloud learning, reporting dashboards, and online certificates.",
+    description: "Step-by-step guides to AI and cloud learning, reporting dashboards, and online certificates.",
     url: "/guides",
     siteName: "SkillDuck Courses",
     type: "website",
@@ -41,7 +41,7 @@ export default function GuidesPage() {
         <header className="legal-intro">
           <p className="eyebrow">SKILLDUCK LEARNING LIBRARY</p>
           <h1>Practical guides for your next skill</h1>
-          <p>Clear, useful starting points for cloud fundamentals, reporting projects, and making your learning credentials easy to verify.</p>
+          <p>Clear, useful starting points for AI and cloud fundamentals, reporting projects, and making your learning credentials easy to verify.</p>
         </header>
         <section className="guide-grid" aria-label="Learning guides">
           {guides.map((guide) => (

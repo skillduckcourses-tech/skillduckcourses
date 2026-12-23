@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createDefaultCourseOutline, type CourseOutlineModule } from "@/src/lib/course-outline";
 import { COURSE_PRICE_PKR } from "@/src/lib/pricing";
+import { videoFileUrl, youtubeVideoId } from "@/src/lib/youtube";
 
 type LessonData = {
   id: number;
@@ -50,6 +51,11 @@ export default function CourseView({ slug, modules }: { slug: string; modules: C
   const watchedRef = useRef(0);
   const readingRef = useRef(0);
   const router = useRouter();
+  const youtubeId = data?.video?.kind === "youtube"
+    ? youtubeVideoId(data.video.videoId) || youtubeVideoId(data.video.sourceUrl)
+    : null;
+  const fileVideoUrl = data?.video?.kind === "file" ? videoFileUrl(data.video.sourceUrl) : null;
+  const hasPlayableVideo = Boolean(youtubeId || fileVideoUrl);
 
   useEffect(() => {
     fetch(`/api/courses/${slug}`)
@@ -92,12 +98,12 @@ export default function CourseView({ slug, modules }: { slug: string; modules: C
   }, [data, slug]);
 
   useEffect(() => {
-    if (!data?.video) return;
+    if (!hasPlayableVideo) return;
     const interval = window.setInterval(() => {
-      setWatched((current) => Math.min(data.video?.durationSeconds || 600, current + 1));
+      setWatched((current) => Math.min(data?.video?.durationSeconds || 600, current + 1));
     }, 1000);
     return () => window.clearInterval(interval);
-  }, [data?.video]);
+  }, [data?.video, hasPlayableVideo]);
 
   useEffect(() => {
     if (!data?.readingOnly && !data?.lesson) return;
@@ -194,7 +200,7 @@ export default function CourseView({ slug, modules }: { slug: string; modules: C
     router.push(`/exam?examId=${body.examId}`);
   }
 
-  if (!data) return <section className="course-view" aria-live="polite"><p>{error || "Loading course..."}</p></section>;
+  if (!data) return <section className="course-view" aria-live="polite" aria-busy={!error}>{error ? <p className="login-error" role="alert">{error}</p> : null}</section>;
   if (!data.course) return <section className="course-view"><p className="login-error">Course details are unavailable.</p></section>;
 
   const duration = data.video?.durationSeconds || data.lesson?.estimatedReadTime || 600;
@@ -208,7 +214,7 @@ export default function CourseView({ slug, modules }: { slug: string; modules: C
   const hasAssignedModules = modules.length > 0;
   const totalLessons = examGate.totalLessons || modules.length;
   const completedLessons = Math.min(examGate.completedLessons, totalLessons);
-  const syllabusModules = hasAssignedModules ? modules : createDefaultCourseOutline(data.course.title);
+  const syllabusModules = hasAssignedModules ? modules : createDefaultCourseOutline(data.course.title, data.course.category);
   const primaryActionLabel = certificateStatus === "APPROVED" ? "View Certificate" : certificateStatus === "PENDING_APPROVAL" ? "Payment Pending Approval" : isCourseCompleted ? "Pay & Unlock Certificate" : eligible ? "Proceed to MCQ test" : "Review 80% of each lesson to unlock";
   const primaryActionDisabled = certificateStatus === "APPROVED" || certificateStatus === "PENDING_APPROVAL" || (!eligible && !isCourseCompleted);
 
@@ -231,10 +237,10 @@ export default function CourseView({ slug, modules }: { slug: string; modules: C
 
       <details className="syllabus-preview">
         <summary>
-          Preview syllabus <span>{hasAssignedModules ? `${modules.length} published lessons` : "Suggested Zero-to-Advanced pathway"}</span>
+          Preview syllabus <span>{hasAssignedModules ? `${modules.length} published lessons` : "Suggested course-specific study path"}</span>
         </summary>
         {!hasAssignedModules ? (
-          <p className="syllabus-outline-note">Suggested outline only. Lesson progress and assessment unlock when official course materials are published.</p>
+          <p className="syllabus-outline-note">This proposed study path is generated from the course skills and tools, not from published lessons. No lesson progress is tracked for it.</p>
         ) : null}
         <ol>
           {syllabusModules.map((module, index) => (
@@ -252,7 +258,7 @@ export default function CourseView({ slug, modules }: { slug: string; modules: C
       {data.lesson ? (
         <section className="lesson-summary">
           <h2>{data.lesson.title}</h2>
-          {data.lesson.description ? <p>{data.lesson.description}</p> : null}
+          {hasPlayableVideo && data.lesson.description ? <p>{data.lesson.description}</p> : null}
           <div className="lesson-meta">
             <span>{data.lesson.hasVideo ? "Video lesson" : "Slide lesson"}</span>
             <span>{data.lesson.slideUrls.length} slide(s)</span>
@@ -264,20 +270,29 @@ export default function CourseView({ slug, modules }: { slug: string; modules: C
         </section>
       ) : null}
 
-      {data.video ? (
+      {!hasPlayableVideo && data.lesson ? (
+        <article className="lesson-summary" aria-labelledby="course-lesson-reading">
+          <h2 id="course-lesson-reading">Lesson reading</h2>
+          <p>{data.lesson.description || data.course.description || `This lesson focuses on ${data.lesson.title}. Review the topic and consider how it applies to the practical skills covered in this course.`}</p>
+          <p><strong>Study topic:</strong> {data.lesson.title}</p>
+          <p><strong>Suggested review time:</strong> {Math.ceil(data.lesson.estimatedReadTime / 60)} minutes</p>
+        </article>
+      ) : null}
+
+      {hasPlayableVideo ? (
         <>
           <div className="video-frame">
-            {data.video.kind === "youtube" ? (
+            {youtubeId ? (
               <iframe
-                title={data.video.title}
-                src={`https://www.youtube.com/embed/${data.video.videoId}`}
+                title={data.video?.title || "Course video"}
+                src={`https://www.youtube.com/embed/${youtubeId}`}
                 loading="lazy"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
               />
-            ) : (
-              <video controls preload="metadata" src={data.video.sourceUrl} title={data.video.title} />
-            )}
+            ) : data.video?.kind === "file" && fileVideoUrl ? (
+              <video controls preload="metadata" src={fileVideoUrl} title={data.video.title} />
+            ) : null}
           </div>
           <div className="watch-progress">
             <span style={{ width: `${Math.min(100, (activeSeconds / duration) * 100)}%` }} />
@@ -314,7 +329,7 @@ export default function CourseView({ slug, modules }: { slug: string; modules: C
         <p className="course-materials-note">
           {hasAssignedModules
             ? "Open a lesson above to review its published course material."
-            : "Course lesson materials are being prepared. Use the suggested outline above as a study plan; it is not tracked lesson progress."}
+            : "There are no published lesson materials for this course yet. Use the course-specific study path above for independent review; it is not tracked lesson progress."}
         </p>
       )}
 
@@ -326,7 +341,7 @@ export default function CourseView({ slug, modules }: { slug: string; modules: C
       <p className="watch-status">
         {hasAssignedModules
           ? `Review at least 80% of every lesson to unlock the final assessment. ${completedLessons} of ${totalLessons} lessons complete (${examGate.progressPercent}% overall). After passing, submit certificate payment for admin verification.`
-          : "This suggested outline is not tracked progress. Lesson completion and the final assessment become available when official course lessons are published."}
+          : "The suggested study path does not count toward lesson progress. Published lesson completion is required to unlock the final assessment."}
       </p>
     </section>
   );
